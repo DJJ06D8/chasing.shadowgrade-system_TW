@@ -485,6 +485,18 @@
       cursor: pointer;
     }
 
+    .plan-inline-select {
+      width: auto !important;
+      min-height: 36px !important;
+      padding: 0.3rem 0.6rem !important;
+      font-size: 0.8rem !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      background: var(--bg-card) !important;
+      color: var(--text-primary) !important;
+      cursor: pointer;
+    }
+
     .chat-portal-btn {
       display: inline-flex;
       align-items: center;
@@ -1319,7 +1331,7 @@
     <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
       <div>
         <h3>🏫 申請開通新班級／補習班審核與月租管控 <span class="dev-badge">系統開發者專用</span></h3>
-        <div class="hint">核准補習班時將自動建立「無聊天室純淨版」並啟用 30 天月租效期；您亦可隨時為各補習班一鍵續約</div>
+        <div class="hint">核准補習班時將自動建立「無聊天室純淨版」並啟用 30 天月租效期；您亦可隨時調整方案或為各補習班一鍵續約</div>
       </div>
       <span class="badge mono" id="pendingAppCountBadge">0 筆待審核</span>
     </div>
@@ -1760,7 +1772,6 @@
 
       if (chatPortalBtn) chatPortalBtn.style.display = isCramMode ? 'none' : 'inline-flex';
       if (commSection) commSection.style.display = isCramMode ? 'none' : 'block';
-      // 補習班模式全面移除功課＆考試布告欄與明日考試置頂提醒
       if (classBoardSection) classBoardSection.style.display = isCramMode ? 'none' : 'block';
       if (tomorrowBanner && isCramMode) tomorrowBanner.style.display = 'none';
 
@@ -2185,7 +2196,6 @@
           if (isCramMode) return;
           const m = payload.new;
 
-          // 僅接收傳給老師/開發者本人的私訊（完全不讀取學生與學生間的私人對話）
           if (m.channel_type === 'dm' && (m.sender_id === currentUserId || m.receiver_id === currentUserId)) {
             if (!embDmMessages.some(x => x.id === m.id)) {
               embDmMessages.push(m);
@@ -2452,7 +2462,7 @@
       document.getElementById('adminVoiceCallModal').style.display = 'none';
     }
 
-    /* ================= 開發者：補習班月租效期列表與一鍵續約 ================= */
+    /* ================= 開發者：補習班月租效期列表、方案切換與一鍵續約 ================= */
     function renderDevCramSubscriptions() {
       const panelEl = document.getElementById('devCramSubscriptionPanel');
       if (!panelEl || !isDeveloperUser) return;
@@ -2463,23 +2473,36 @@
         return;
       }
 
+      const planOptions = [
+        { fee: 1200, label: '標準單班版 (NT$1,200/月)' },
+        { fee: 2200, label: '多班進階版 (NT$2,200/月)' },
+        { fee: 3500, label: '全校機構版 (NT$3,500/月)' },
+        { fee: 0, label: '轉為學校免費版 (NT$0/月)' }
+      ];
+
       panelEl.innerHTML = `
         <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:0.95rem 1.1rem;">
-          <div style="font-weight:900; font-size:0.9rem; color:var(--accent-blue); margin-bottom:0.65rem;">💳 已開通補習班月租訂閱狀態（無聊天室純淨版）</div>
+          <div style="font-weight:900; font-size:0.9rem; color:var(--accent-blue); margin-bottom:0.65rem;">💳 已開通補習班月租訂閱狀態與方案調整（無聊天室純淨版）</div>
           ${cramList.map(c => {
             const expDate = c.expires_at ? new Date(c.expires_at) : null;
             const isExpired = expDate && expDate < new Date();
+            const currentFee = Number(c.monthly_fee ?? 1200);
+            const hasPreset = planOptions.some(p => p.fee === currentFee);
             const statusPill = isExpired
               ? `<span class="type-pill-exam">⏳ 已到期（${formatDateYMD(c.expires_at)}）</span>`
               : `<span class="type-pill-hw">✅ 啟用中（至 ${formatDateYMD(c.expires_at)}）</span>`;
             return `
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border-light);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.55rem; padding:0.65rem 0; border-bottom:1px solid var(--border-light);">
                 <div>
                   <strong>🏢 ${escapeHtml(c.class_name)}</strong>
-                  <span style="font-size:0.8rem; color:var(--text-secondary); margin-left:0.4rem;">班主任：${escapeHtml(c.teacher_name || '-')}｜月租 NT$ ${c.monthly_fee || 990}/月</span>
+                  <span style="font-size:0.8rem; color:var(--text-secondary); margin-left:0.4rem;">班主任：${escapeHtml(c.teacher_name || '-')}｜月租 NT$ ${currentFee}/月</span>
                   <span style="margin-left:0.45rem;">${statusPill}</span>
                 </div>
-                <div style="display:flex; gap:0.4rem;">
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                  <select class="plan-inline-select" onchange="changeClassPlan('${escapeHtml(c.class_name)}', this.value, this)" data-prev="${currentFee}">
+                    ${!hasPreset ? `<option value="${currentFee}" selected>目前方案 (NT$${currentFee}/月)</option>` : ''}
+                    ${planOptions.map(p => `<option value="${p.fee}" ${currentFee === p.fee ? 'selected' : ''}>${p.label}</option>`).join('')}
+                  </select>
                   <button type="button" class="resolve-btn" onclick="renewClassSubscription('${escapeHtml(c.class_name)}', 1)">➕ 續約 1 個月</button>
                   <button type="button" class="pw-edit-btn" style="padding:0.35rem 0.65rem; min-height:34px; font-size:0.78rem;" onclick="renewClassSubscription('${escapeHtml(c.class_name)}', 3)">➕ 季繳 3 個月</button>
                 </div>
@@ -2488,6 +2511,43 @@
           }).join('')}
         </div>
       `;
+    }
+
+    async function changeClassPlan(className, newFeeRaw, selectEl) {
+      if (!isDeveloperUser) return;
+      const newFee = Number(newFeeRaw);
+      const prevFee = selectEl ? selectEl.getAttribute('data-prev') : '';
+      const isSwitchingToFreeSchool = newFee === 0;
+
+      const confirmMsg = isSwitchingToFreeSchool
+        ? `確定要將「${className}」轉為【學校免費授權版（NT$ 0/月）】嗎？\n（將同步開啟班級聊天室與布告欄功能）`
+        : `確定要將「${className}」的月租方案調整為【NT$ ${newFee.toLocaleString()} / 月】嗎？`;
+
+      if (!confirm(confirmMsg)) {
+        if (selectEl && prevFee !== '') selectEl.value = prevFee;
+        return;
+      }
+
+      const updatePayload = isSwitchingToFreeSchool
+        ? { monthly_fee: 0, org_type: 'school', is_chat_enabled: true, is_call_enabled: true }
+        : { monthly_fee: newFee, org_type: 'cram_school', is_chat_enabled: false, is_call_enabled: false };
+
+      const { error } = await supabaseClient
+        .from('classes')
+        .update(updatePayload)
+        .eq('class_name', className);
+
+      if (error) {
+        alert('方案變更失敗：' + error.message);
+        if (selectEl && prevFee !== '') selectEl.value = prevFee;
+        return;
+      }
+
+      alert(`✅ 已成功將「${className}」方案變更為：${isSwitchingToFreeSchool ? '學校免費授權版' : `補習班月租 NT$ ${newFee.toLocaleString()}/月`}！`);
+      await loadAvailableClasses();
+      if (currentClassName === className) {
+        await loadClassScopedData();
+      }
     }
 
     async function renewClassSubscription(className, months = 1) {

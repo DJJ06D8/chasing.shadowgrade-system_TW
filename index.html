@@ -72,7 +72,7 @@
 
         .panel-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); transition: background-color 0.3s, border-color 0.3s; }
 
-        .notice-board-panel { padding: 30px 32px; display: flex; flex-direction: column; max-height: 690px; }
+        .notice-board-panel { padding: 30px 32px; display: flex; flex-direction: column; max-height: 740px; }
         .nb-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border-light); margin-bottom: 14px; gap: 10px; }
         .nb-title-wrap { display: flex; align-items: center; gap: 11px; }
         .nb-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--accent-blue-soft); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0; }
@@ -150,6 +150,66 @@
         .role-hint { margin-top: 14px; padding: 12px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
         .role-hint strong { color: var(--text-primary); }
         .role-hint code { font-family: 'JetBrains Mono', monospace; background: var(--bg-card); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border-light); color: var(--accent-blue); }
+
+        /* 客服電話與 LINE 聯絡卡片 */
+        .line-contact-card {
+            margin-top: 12px;
+            padding: 11px 14px;
+            background: rgba(6, 199, 85, 0.08);
+            border: 1.5px solid rgba(6, 199, 85, 0.35);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .line-contact-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .line-contact-info strong {
+            color: var(--accent-emerald);
+            display: block;
+            font-size: 12.5px;
+        }
+        .line-contact-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .btn-line-copy {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.18s;
+        }
+        .btn-line-copy:hover { border-color: #06C755; color: #06C755; }
+        .btn-line-link {
+            background: #06C755;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.18s;
+        }
+        .btn-line-link:hover { background: #05b34c; transform: translateY(-1px); }
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 26px 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45); }
@@ -262,10 +322,24 @@
                 <div id="msg"></div>
             </div>
 
-            <div class="role-hint">
-                • <strong>學生／學員登入：</strong>輸入學號或學員編號（例如 <code>1410101</code>）<br>
-                • <strong>家長登入：</strong>輸入 <code>F</code> ＋ 孩子編號（例如 <code>F1410101</code>，大小寫皆可）<br>
-                • <strong>授權說明：</strong>正義中學導師免費使用；外校與補習班採月租訂閱制
+            <div>
+                <div class="role-hint">
+                    • <strong>學生／學員登入：</strong>輸入學號或學員編號（例如 <code>1410101</code>）<br>
+                    • <strong>家長登入：</strong>輸入 <code>F</code> ＋ 孩子編號（例如 <code>F1410101</code>，大小寫皆可）<br>
+                    • <strong>授權說明：</strong>正義中學導師免費使用；外校與補習班採月租訂閱制
+                </div>
+
+                <!-- 手機電話 / LINE 搜尋加好友卡片 -->
+                <div class="line-contact-card">
+                    <div class="line-contact-info">
+                        <strong>💬 LINE／電話 線上客服與開通諮詢</strong>
+                        <span>手機（可搜尋加 LINE）：<code class="mono js-support-phone-text">0912779131</code></span>
+                    </div>
+                    <div class="line-contact-actions">
+                        <button type="button" class="btn-line-copy" onclick="copySupportPhone()">📋 複製電話加 LINE</button>
+                        <a href="tel:0912779131" class="btn-line-link js-support-phone-link">📞 直接撥號</a>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -333,10 +407,48 @@
             </div>
 
             <button type="button" id="submitAppBtn" class="btn-submit" style="background:var(--accent-blue); color:#FFF;" onclick="submitTeacherApplication()">送出開通申請</button>
+
+            <div class="line-contact-card" style="margin-top:14px;">
+                <div class="line-contact-info">
+                    <strong>💬 申請審核或方案問題？直接加 LINE 或致電聯繫</strong>
+                    <span>手機（可搜尋加 LINE）：<code class="mono js-support-phone-text">0912779131</code></span>
+                </div>
+                <div class="line-contact-actions">
+                    <button type="button" class="btn-line-copy" onclick="copySupportPhone()">📋 複製電話加 LINE</button>
+                    <a href="tel:0912779131" class="btn-line-link js-support-phone-link">📞 直接撥號</a>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
+        const SUPPORT_PHONE = '0912779131';
+
+        function initSupportPhoneLinks() {
+            const cleanPhone = SUPPORT_PHONE.trim();
+            const telHref = `tel:${cleanPhone.replace(/[^0-9+]/g, '')}`;
+
+            document.querySelectorAll('.js-support-phone-text').forEach(el => {
+                el.innerText = cleanPhone;
+            });
+            document.querySelectorAll('.js-support-phone-link').forEach(el => {
+                el.href = telHref;
+            });
+        }
+
+        function copySupportPhone() {
+            const cleanPhone = SUPPORT_PHONE.trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(cleanPhone).then(() => {
+                    alert(`✓ 已複製聯絡電話：${cleanPhone}\n可開啟 LINE 選擇「加入好友 → 搜尋 → 電話號碼」貼上加入，或直接撥打聯絡！`);
+                }).catch(() => {
+                    prompt('請長按複製以下聯絡電話（可搜尋加 LINE）：', cleanPhone);
+                });
+            } else {
+                prompt('請長按複製以下聯絡電話（可搜尋加 LINE）：', cleanPhone);
+            }
+        }
+
         function applyTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             const btn = document.getElementById('themeToggle');
@@ -350,6 +462,7 @@
         applyTheme(localStorage.getItem('nexus-theme') || 'light');
 
         window.addEventListener('DOMContentLoaded', () => {
+            initSupportPhoneLinks();
             const splash = document.getElementById('bootSplash');
             const wrapper = document.getElementById('portalWrapper');
             setTimeout(() => {
@@ -518,7 +631,7 @@
 
             if (error) {
                 msgEl.style.color = 'var(--accent-amber)';
-                msgEl.innerText = '提示：尚未建立 cram_demo 體驗帳號，您可先點擊右側「申請開通新班級」體驗申請流程！';
+                msgEl.innerText = '提示：尚未建立 cram_demo 體驗帳號，您可先點擊「申請開通新班級」體驗申請流程！';
                 return;
             }
 
