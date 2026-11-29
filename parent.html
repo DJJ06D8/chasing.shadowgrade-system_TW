@@ -2,13 +2,18 @@
 <html lang="zh-TW" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NEXUS GRADE 家長關懷專區 — 即時查詢孩子各科成績、班級組距落點與功課考試提醒。">
   <title>NEXUS GRADE V5.4.0 // 家長關懷專區</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='36' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://udtaqnkdohkfzkyzkmwd.supabase.co" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  </noscript>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-main: #F4F5F7;
@@ -16,19 +21,19 @@
       --bg-subtle: #F9FAFB;
       --bg-input: #FFFFFF;
       --text-primary: #111827;
-      --text-secondary: #4B5563;
-      --text-muted: #9CA3AF;
-      --border-light: #E5E7EB;
+      --text-secondary: #374151;
+      --text-muted: #59606D;
+      --border-light: #D1D5DB;
       --border-focus: #111827;
       --accent-primary: #111827;
       --accent-btn-text: #FFFFFF;
-      --accent-blue: #2563EB;
+      --accent-blue: #1D4ED8;
       --accent-blue-soft: #EFF6FF;
-      --accent-emerald: #059669;
+      --accent-emerald: #047857;
       --accent-emerald-soft: #ECFDF5;
-      --accent-amber: #D97706;
+      --accent-amber: #B45309;
       --accent-amber-soft: #FFFBEB;
-      --accent-rose: #DC2626;
+      --accent-rose: #B91C1C;
       --accent-rose-soft: #FEF2F2;
       --bar-track: #E5E7EB;
       --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 4px 10px -6px rgba(0, 0, 0, 0.02);
@@ -43,26 +48,26 @@
       --bg-subtle: #1F2937;
       --bg-input: #1F2937;
       --text-primary: #F9FAFB;
-      --text-secondary: #D1D5DB;
-      --text-muted: #6B7280;
+      --text-secondary: #E5E7EB;
+      --text-muted: #9CA3AF;
       --border-light: #374151;
       --border-focus: #60A5FA;
       --accent-primary: #F9FAFB;
       --accent-btn-text: #0B0F19;
       --accent-blue: #60A5FA;
-      --accent-blue-soft: rgba(59, 130, 246, 0.15);
+      --accent-blue-soft: rgba(59, 130, 246, 0.16);
       --accent-emerald: #34D399;
-      --accent-emerald-soft: rgba(16, 185, 129, 0.15);
+      --accent-emerald-soft: rgba(16, 185, 129, 0.16);
       --accent-amber: #FBBF24;
-      --accent-amber-soft: rgba(245, 158, 11, 0.15);
-      --accent-rose: #F87171;
-      --accent-rose-soft: rgba(239, 68, 68, 0.15);
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-rose: #FCA5A5;
+      --accent-rose-soft: rgba(239, 68, 68, 0.16);
       --bar-track: #374151;
       --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 4px 10px -6px rgba(0, 0, 0, 0.25);
     }
 
-    * { box-sizing: border-box; font-family: 'Inter', 'Noto Sans TC', -apple-system, sans-serif; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    * { box-sizing: border-box; font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
     body {
       margin: 0;
@@ -70,7 +75,11 @@
       background-color: var(--bg-main);
       color: var(--text-primary);
       padding: 1.5rem;
-      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
     }
 
     .tomorrow-exam-banner {
@@ -137,7 +146,7 @@
     }
 
     .role-tag {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 0.72rem;
       color: var(--accent-emerald);
       letter-spacing: 0.08em;
@@ -196,7 +205,7 @@
     .logout-btn {
       background: var(--accent-rose-soft);
       color: var(--accent-rose);
-      border: 1px solid rgba(220, 38, 38, 0.3);
+      border: 1px solid rgba(220, 38, 38, 0.35);
       padding: 0.5rem 1rem;
       border-radius: var(--radius-md);
       cursor: pointer;
@@ -270,7 +279,7 @@
 
     .summary-card .sub-title { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.35rem; font-weight: 700; }
     .summary-card .sub-val {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 1.55rem;
       font-weight: 800;
       color: var(--text-primary);
@@ -346,7 +355,7 @@
 
     .dist-label {
       width: 68px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-weight: 700;
       color: var(--text-secondary);
       text-align: right;
@@ -365,7 +374,6 @@
       height: 100%;
       background: var(--accent-blue);
       border-radius: 99px;
-      transition: width 0.4s ease;
     }
 
     .dist-row.is-me .dist-label { color: var(--accent-amber); font-weight: 800; }
@@ -409,14 +417,14 @@
     }
 
     .date-tag {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 0.84rem;
       color: var(--text-muted);
       font-weight: 600;
     }
 
     .score-num {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 1.05rem;
       font-weight: 800;
       color: var(--accent-blue);
@@ -434,15 +442,13 @@
   </style>
 </head>
 <body>
-  <!-- ⏳ 月租到期提醒（僅在機構月租過期時自動顯示） -->
-  <div class="tomorrow-exam-banner" id="subscriptionExpiredBanner" style="display: none; background: var(--accent-amber-soft); border-color: var(--accent-amber);">
+  <div class="tomorrow-exam-banner" id="subscriptionExpiredBanner" role="region" aria-live="polite" style="display: none; background: var(--accent-amber-soft); border-color: var(--accent-amber);">
     <div class="tomorrow-exam-header" style="margin-bottom:0;">
       <div class="tomorrow-exam-title" style="color: var(--accent-amber);">⏳ 本補習班／機構月租服務已到期，請聯繫班主任確認續約狀態</div>
     </div>
   </div>
 
-  <!-- 🚨 明日考試自動置頂提醒（僅學校模式顯示，補習班自動移除） -->
-  <div class="tomorrow-exam-banner" id="tomorrowExamBanner" style="display: none;">
+  <div class="tomorrow-exam-banner" id="tomorrowExamBanner" role="region" aria-live="polite" style="display: none;">
     <div class="tomorrow-exam-header">
       <div class="tomorrow-exam-title">🚨 孩子明日考試提醒（自動置頂）</div>
       <span class="badge" id="tomorrowDateBadge" style="background:var(--bg-card); color:var(--accent-rose);"></span>
@@ -450,80 +456,81 @@
     <div class="tomorrow-exam-list" id="tomorrowExamList"></div>
   </div>
 
-  <!-- 📋 功課＆考試布告欄（僅學校模式顯示，補習班自動整塊移除） -->
-  <div class="container" id="parentBoardContainer">
-    <div class="header" style="margin-bottom: 1.1rem;">
-      <div>
-        <span class="role-tag">CLASS HOMEWORK & EXAM BOARD // V5.4.0</span>
-        <h2 style="font-size: 1.22rem;">📋 功課＆考試布告欄</h2>
-      </div>
-    </div>
-    <div class="board-grid" id="parentBoardGrid">
-      <div style="color: var(--text-muted);">載入功課＆考試布告欄中...</div>
-    </div>
-  </div>
-
-  <div class="container">
-    <div class="header">
-      <div>
-        <span class="role-tag" id="parentRoleTag">PARENT GUARDIAN PORTAL // V5.4.0</span>
-        <h2 id="parentHeaderTitle">載入家長與學生資料中...</h2>
-      </div>
-      <div class="btn-group">
-        <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切換深色/淺色主題">🌙</button>
-        <button class="pw-edit-btn" onclick="changeMyPassword()">修改家長密碼</button>
-        <button class="logout-btn" onclick="logout()">登出系統</button>
-      </div>
-    </div>
-
-    <h3 id="summaryHeading">⚡ 孩子各科數據與全班總排名</h3>
-    <div class="summary-grid" id="subjectSummaryGrid"></div>
-
-    <div class="rank-direct-card">
-      <div class="rank-reveal-label" id="rankBoxLabel">🏆 全班總排名</div>
-      <div class="rank-reveal-num" id="overallRankText">第 - 名</div>
-      <div class="rank-reveal-sub" id="totalParticipantsText">共 - 人參與</div>
-    </div>
-
-    <h3 id="distHeading">📊 全班成績組距分布（了解班級整體落點）</h3>
-    <div class="dist-section-grid">
-      <div class="dist-card">
-        <div class="dist-card-header">
-          <span class="dist-card-title" id="subDistTitle">📚 單科全班組距分布</span>
-          <select id="subjectDistSelect" class="dist-select" onchange="renderSubjectDistribution()"></select>
+  <main>
+    <section class="container" id="parentBoardContainer" aria-label="功課與考試布告欄">
+      <div class="header" style="margin-bottom: 1.1rem;">
+        <div>
+          <span class="role-tag">CLASS HOMEWORK &amp; EXAM BOARD // V5.4.0</span>
+          <h2 style="font-size: 1.22rem;">📋 功課＆考試布告欄</h2>
         </div>
-        <div id="subjectDistBars"></div>
       </div>
+      <div class="board-grid" id="parentBoardGrid">
+        <div style="color: var(--text-muted);">載入功課＆考試布告欄中...</div>
+      </div>
+    </section>
 
-      <div class="dist-card">
-        <div class="dist-card-header">
-          <span class="dist-card-title" id="overallDistTitle">🏆 全班總平均組距分布</span>
-          <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">跨科總均落點</span>
+    <section class="container" aria-label="家長成績查詢主面板">
+      <div class="header">
+        <div>
+          <span class="role-tag" id="parentRoleTag">PARENT GUARDIAN PORTAL // V5.4.0</span>
+          <h2 id="parentHeaderTitle">載入家長與學生資料中...</h2>
         </div>
-        <div id="overallDistBars"></div>
+        <div class="btn-group">
+          <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="切換深色或淺色主題" title="切換深色/淺色主題">🌙</button>
+          <button type="button" class="pw-edit-btn" onclick="changeMyPassword()" aria-label="修改家長登入密碼">修改家長密碼</button>
+          <button type="button" class="logout-btn" onclick="logout()" aria-label="登出系統">登出系統</button>
+        </div>
       </div>
-    </div>
 
-    <h3 id="detailHeading">📜 孩子歷次小考單科明細</h3>
-    <div style="overflow-x: auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>考試日期</th>
-            <th>科目</th>
-            <th>測驗名稱</th>
-            <th>孩子分數</th>
-            <th id="thClassAvg">單科班均</th>
-            <th>單科名次</th>
-            <th>回報狀態</th>
-          </tr>
-        </thead>
-        <tbody id="scoreDetailBody">
-          <tr><td colspan="7">載入成績明細中...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+      <h3 id="summaryHeading">⚡ 孩子各科數據與全班總排名</h3>
+      <div class="summary-grid" id="subjectSummaryGrid"></div>
+
+      <div class="rank-direct-card" role="status" aria-live="polite">
+        <div class="rank-reveal-label" id="rankBoxLabel">🏆 全班總排名</div>
+        <div class="rank-reveal-num" id="overallRankText">第 - 名</div>
+        <div class="rank-reveal-sub" id="totalParticipantsText">共 - 人參與</div>
+      </div>
+
+      <h3 id="distHeading">📊 全班成績組距分布（了解班級整體落點）</h3>
+      <div class="dist-section-grid">
+        <div class="dist-card">
+          <div class="dist-card-header">
+            <label for="subjectDistSelect" class="dist-card-title" id="subDistTitle">📚 單科全班組距分布</label>
+            <select id="subjectDistSelect" class="dist-select" aria-label="選擇科目查看組距分布" onchange="renderSubjectDistribution()"></select>
+          </div>
+          <div id="subjectDistBars"></div>
+        </div>
+
+        <div class="dist-card">
+          <div class="dist-card-header">
+            <span class="dist-card-title" id="overallDistTitle">🏆 全班總平均組距分布</span>
+            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">跨科總均落點</span>
+          </div>
+          <div id="overallDistBars"></div>
+        </div>
+      </div>
+
+      <h3 id="detailHeading">📜 孩子歷次小考單科明細</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">考試日期</th>
+              <th scope="col">科目</th>
+              <th scope="col">測驗名稱</th>
+              <th scope="col">孩子分數</th>
+              <th scope="col" id="thClassAvg">單科班均</th>
+              <th scope="col">單科名次</th>
+              <th scope="col">回報狀態</th>
+            </tr>
+          </thead>
+          <tbody id="scoreDetailBody">
+            <tr><td colspan="7">載入成績明細中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
     function applyTheme(theme) {
@@ -540,7 +547,7 @@
 
     const SUPABASE_URL = 'https://udtaqnkdohkfzkyzkmwd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Y_GZnXSJAUmTEPvTR-jX0Q_og4LybPV';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let supabaseClient = null;
 
     const BOARD_SUBJECTS = ['國文', '英文', '數學', '自然', '社會', '班務'];
 
@@ -607,7 +614,7 @@
         return `
           <div class="dist-row ${isChild ? 'is-me' : ''}">
             <div class="dist-label">${bin.label}</div>
-            <div class="dist-bar-bg">
+            <div class="dist-bar-bg" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${bin.label} 佔比 ${pct}%">
               <div class="dist-bar-fill" style="width: ${pct}%;"></div>
             </div>
             <div class="dist-count">${count} 人${isChild ? '<span class="me-pill">孩子</span>' : ''}</div>
@@ -621,7 +628,6 @@
       const examBanner = document.getElementById('tomorrowExamBanner');
 
       if (isCramMode) {
-        // 補習班模式：移除功課＆考試布告欄與明日考試置頂提醒
         if (boardContainer) boardContainer.remove();
         if (examBanner) examBanner.remove();
 
@@ -641,6 +647,8 @@
     }
 
     async function init() {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) {
         window.location.href = 'index.html';
@@ -691,7 +699,6 @@
       const childSeat = childProfile?.seat_number ?? parentProfile.seat_number ?? '-';
       const childName = childProfile?.name ?? parentProfile.name.replace(' 家長', '');
 
-      // 查詢機構類型（學校 vs 補習班）與月租效期
       const { data: clsInfo } = await supabaseClient
         .from('classes')
         .select('org_type, is_chat_enabled, expires_at, subscription_expires_at, billing_status')
@@ -943,11 +950,7 @@
         return;
       }
 
-      tbody.innerHTML = myScoresHtml(childScores);
-    }
-
-    function myScoresHtml(childScores) {
-      return childScores.map(item => `
+      tbody.innerHTML = childScores.map(item => `
         <tr>
           <td><span class="date-tag">${escapeHtml(item.exam_date || '未填日期')}</span></td>
           <td><span class="badge">${escapeHtml(item.subject)}</span></td>
@@ -984,7 +987,7 @@
       window.location.href = 'index.html';
     }
 
-    init();
+    document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
