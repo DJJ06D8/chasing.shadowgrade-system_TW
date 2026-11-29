@@ -80,7 +80,7 @@
 
         .panel-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); }
 
-        .notice-board-panel { padding: 30px 32px; display: flex; flex-direction: column; max-height: 740px; }
+        .notice-board-panel { padding: 30px 32px; display: flex; flex-direction: column; max-height: 780px; }
         .nb-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border-light); margin-bottom: 14px; gap: 10px; }
         .nb-title-wrap { display: flex; align-items: center; gap: 11px; }
         .nb-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--accent-blue-soft); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0; }
@@ -126,7 +126,7 @@
 
         .nb-footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); gap: 8px; flex-wrap: wrap; }
 
-        .login-panel { padding: 34px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+        .login-panel { padding: 32px 34px; display: flex; flex-direction: column; justify-content: space-between; }
         .brand-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
         .brand-logo-row { display: flex; align-items: center; gap: 12px; }
         .brand-mark { width: 42px; height: 42px; background: var(--text-primary); color: var(--bg-main); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px; }
@@ -155,13 +155,13 @@
 
         #msg { margin-top: 12px; text-align: center; font-size: 13px; font-weight: 700; min-height: 18px; }
 
-        .role-hint { margin-top: 14px; padding: 12px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+        .role-hint { margin-top: 12px; padding: 11px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
         .role-hint strong { color: var(--text-primary); }
         .role-hint code { font-family: 'JetBrains Mono', ui-monospace, monospace; background: var(--bg-card); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border-light); color: var(--accent-blue); }
 
         .line-contact-card {
-            margin-top: 12px;
-            padding: 11px 14px;
+            margin-top: 10px;
+            padding: 10px 14px;
             background: rgba(6, 199, 85, 0.08);
             border: 1.5px solid rgba(6, 199, 85, 0.4);
             border-radius: var(--radius-md);
@@ -215,6 +215,54 @@
             white-space: nowrap;
         }
         .btn-line-link:hover { background: #065F46; transform: translateY(-1px); }
+
+        /* 隱私權與個資保護聲明區塊 */
+        .privacy-notice-bar {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+        .privacy-notice-bar strong {
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+        .privacy-link-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-blue);
+            font-size: 11.5px;
+            font-weight: 800;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 0 2px;
+            display: inline;
+        }
+
+        .privacy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        .privacy-section {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+        }
+        .privacy-section h3 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 26px 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45); }
@@ -346,6 +394,12 @@
                         <a href="tel:0912779131" class="btn-line-link js-support-phone-link" aria-label="直接撥打客服電話 0912779131">📞 直接撥號</a>
                     </div>
                 </div>
+
+                <!-- 隱私權與個資保護聲明 -->
+                <div class="privacy-notice-bar" role="contentinfo" aria-label="隱私權與個資保護聲明">
+                    🛡️ <strong>隱私權與個資保護聲明：</strong>本系統僅供授權班級與機構進行成績分析與班務聯繫使用，所有學號、成績與名單資料均經 HTTPS 加密傳輸並受資料庫列級權限隔離保護，絕不對外提供或作其他商業用途。
+                    <button type="button" class="privacy-link-btn" onclick="openPrivacyModal()">檢視完整條款</button>
+                </div>
             </div>
         </section>
 
@@ -412,6 +466,10 @@
                 <div id="appParsePreview" role="status" aria-live="polite" style="font-size:12px; color:var(--accent-emerald); font-weight:700; margin-top:6px;"></div>
             </div>
 
+            <div class="privacy-notice-bar" style="margin-bottom:12px; margin-top:0;">
+                🔒 <strong>名單個資保護告知：</strong>送出申請即代表您已取得所屬學校或補習班教學管理授權，所上傳之學生姓名與學號僅用於建立專屬班級帳號，系統管理員核准後即受嚴格跨班隔離保護。
+            </div>
+
             <button type="button" id="submitAppBtn" class="btn-submit" style="background:var(--accent-blue); color:#FFF;" onclick="submitTeacherApplication()">送出開通申請</button>
 
             <div class="line-contact-card" style="margin-top:14px;">
@@ -424,6 +482,36 @@
                     <a href="tel:0912779131" class="btn-line-link js-support-phone-link" aria-label="直接撥打客服電話 0912779131">📞 直接撥號</a>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 完整隱私權與個資保護聲明 Modal -->
+    <div id="privacyModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" onclick="if(event.target===this) closePrivacyModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <h2 id="privacyModalTitle" style="font-size:18px; font-weight:900;">🛡️ 隱私權與個人資料保護聲明</h2>
+                    <p style="font-size:12px; color:var(--text-secondary); margin-top:2px;">NEXUS GRADE 學校與補習班智慧成績系統 // 個資安全規範</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closePrivacyModal()" aria-label="關閉隱私權聲明視窗">✕</button>
+            </div>
+
+            <div class="privacy-list">
+                <div class="privacy-section">
+                    <h3>1. 資料蒐集範圍與使用目的</h3>
+                    <p>本系統僅蒐集執行班級教學管理與成績分析所必要之最小化資料，包含：導師／班主任聯絡資訊、班級名稱、學生座號／編號、學號／學員代碼、姓名、測驗成績及班務公告。所有資料僅供授權班級與家長查詢學習狀況使用，絕不作行銷或商業販售用途。</p>
+                </div>
+                <div class="privacy-section">
+                    <h3>2. 資料庫安全與跨班權限隔離（RLS）</h3>
+                    <p>系統全程採用 HTTPS 加密連線傳輸，密碼經單向雜湊加密儲存；資料庫端啟用列級安全政策（Row Level Security），確保學生與家長僅能讀取所屬班級之已發布成績，無法存取其他班級名單、私人訊息或未審核之申請資料。</p>
+                </div>
+                <div class="privacy-section">
+                    <h3>3. 當事人權利與資料更正／刪除</h3>
+                    <p>學生、家長或授權教師如發現成績登錄有誤，可透過系統內建「申請核對」功能通知授課教師更正；若班級學期結束或停止訂閱服務，導師與班主任可隨時聯繫系統管理員（電話／LINE：<code class="mono">0912779131</code>）辦理全班名單與成績資料完整刪除。</p>
+                </div>
+            </div>
+
+            <button type="button" class="btn-submit" style="margin-top:16px;" onclick="closePrivacyModal()">我已了解並關閉</button>
         </div>
     </div>
 
@@ -729,6 +817,13 @@
         }
         function closeApplyModal() {
             document.getElementById('applyModal').style.display = 'none';
+        }
+
+        function openPrivacyModal() {
+            document.getElementById('privacyModal').style.display = 'flex';
+        }
+        function closePrivacyModal() {
+            document.getElementById('privacyModal').style.display = 'none';
         }
 
         async function importStudentExcel(e) {
