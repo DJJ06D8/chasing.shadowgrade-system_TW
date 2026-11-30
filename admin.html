@@ -16,6 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-main: #F4F5F7;
@@ -1050,7 +1051,13 @@
       #adminHistorySection,
       #devAnnouncementSection,
       #adminPasswordSection,
+      #progressAlertSection,
+      #attendanceQrSection,
+      #cramBillingSection,
+      #qrPassModal,
+      #qrScannerModal,
       #trendModal,
+      #reportCardModal,
       #helperAssignModal,
       #adminVoiceCallModal,
       .btn-group,
@@ -1112,6 +1119,131 @@
         margin-top: 1px;
       }
     }
+  
+    .card-export-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      background: var(--accent-purple-soft);
+      color: var(--accent-purple);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      padding: 0.34rem 0.72rem;
+      min-height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .card-export-btn:hover {
+      background: var(--accent-purple);
+      color: #FFFFFF;
+    }
+
+  
+    /* ================= 📈 進退步追蹤、📱 QR點名、💰 學費帳單 樣式 ================= */
+    .trend-delta-up {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .trend-delta-down {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--accent-rose-soft);
+      color: var(--accent-rose);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .trend-delta-flat {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ops-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .att-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .att-present { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .att-late { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .att-absent { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .att-leave { background: var(--accent-blue-soft); color: var(--accent-blue); }
+
+    .qr-grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+    .qr-student-card {
+      background: #FFFFFF;
+      color: #111827;
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 0.9rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .qr-box-holder {
+      width: 128px;
+      height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      padding: 4px;
+    }
+    #qrScannerVideo {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      border: 2px solid var(--accent-blue);
+      background: #000000;
+      display: block;
+      margin: 0 auto 0.75rem auto;
+    }
+
   </style>
 </head>
 <body>
@@ -1147,6 +1279,47 @@
       <h3 id="modalTitle" style="color: var(--accent-blue); margin-bottom: 1rem;">📈 個人成績趨勢分析</h3>
       <div style="position: relative; height: 280px; width: 100%;">
         <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🖼️ 家長 LINE 專屬成績單圖卡預覽與下載彈窗 -->
+  <div class="modal" id="reportCardModal">
+    <div class="modal-content" style="max-width: 500px; text-align: center;">
+      <span class="close-modal" onclick="closeReportCardModal()">&times;</span>
+      <h3 id="reportCardModalTitle" style="color: var(--accent-purple); margin-bottom: 0.4rem;">🖼️ 家長專屬 LINE 成績單圖卡</h3>
+      <p class="hint" style="margin-bottom: 0.9rem;">可直接下載圖片傳送至 LINE 家長群組／私訊，或手機長按圖片儲存分享</p>
+      <div style="background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 14px; padding: 10px; margin-bottom: 1rem;">
+        <img id="reportCardPreviewImg" alt="成績單圖卡預覽" style="width: 100%; max-height: 56vh; object-fit: contain; border-radius: 10px; display: block; margin: 0 auto;">
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <button type="button" class="excel-btn" style="flex: 1; justify-content: center; padding: 0.78rem;" onclick="downloadReportCardPng()">📥 下載 PNG 圖卡傳 LINE</button>
+        <button type="button" class="chat-portal-btn" style="flex: 1; justify-content: center; padding: 0.78rem;" onclick="shareReportCardNative()">📲 手機直接分享至 LINE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📱 學生／學員專屬點名 QR Code 證件牆彈窗 -->
+  <div class="modal" id="qrPassModal">
+    <div class="modal-content" style="max-width: 780px;">
+      <span class="close-modal" onclick="closeQrPassModal()">&times;</span>
+      <h3 id="qrPassModalTitle" style="color: var(--accent-blue); margin-bottom: 0.35rem;">🪪 班級／補習班專屬點名 QR Code 識別卡</h3>
+      <p class="hint" style="margin-bottom: 0.85rem;">可列印貼於聯絡簿、學生證背面，或截圖傳送給學生／家長，到班時掃描即完成簽到</p>
+      <div class="qr-grid-cards" id="qrCardsContainer"></div>
+    </div>
+  </div>
+
+  <!-- 📷 相機即時掃描 QR Code 點名彈窗 -->
+  <div class="modal" id="qrScannerModal">
+    <div class="modal-content" style="max-width: 500px; text-align: center;">
+      <span class="close-modal" onclick="closeQrScannerModal()">&times;</span>
+      <h3 style="color: var(--accent-emerald); margin-bottom: 0.35rem;">📷 QR Code 掃描快速簽到</h3>
+      <p class="hint" style="margin-bottom: 0.8rem;">將學生／學員專屬 QR Code 對準鏡頭（若裝置無鏡頭亦可直接輸入座號／編號簽到）</p>
+      <video id="qrScannerVideo" playsinline muted></video>
+      <div id="qrScanResultBanner" style="font-weight: 800; font-size: 0.92rem; color: var(--accent-blue); min-height: 28px; margin-bottom: 0.75rem;">正在啟動相機鏡頭...</div>
+      <div style="display: flex; gap: 0.5rem;">
+        <input type="text" id="qrManualSeatInput" placeholder="快速輸入座號/編號簽到（例：5）" onkeydown="if(event.key==='Enter'){event.preventDefault();manualQuickCheckIn();}">
+        <button type="button" class="excel-btn" onclick="manualQuickCheckIn()">⚡ 立即簽到</button>
       </div>
     </div>
   </div>
@@ -1421,14 +1594,18 @@
 
   <!-- 📞 師生／親師即時聯絡與通話控制台（保障隱私：不顯示學生間私人對話內容；補習班模式自動隱藏） -->
   <div class="container comm-container" id="commCommandSection">
-    <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.15rem;">
+    <div class="section-header-bar" id="commHeaderBar">
       <div>
         <h3>📞 師生／親師即時聯絡與通話控制台</h3>
         <div class="hint">保障學生隱私（管理端不顯示學生間私人對話內容）；可在此控管班級訊息與通話開關，並直接與學生或家長一對一聯絡</div>
       </div>
-      <span class="badge mono" id="commUnreadBadge">未讀訊息：0 則</span>
+      <div class="btn-group">
+        <span class="badge mono" id="commUnreadBadge">未讀訊息：0 則</span>
+        <button type="button" class="pw-edit-btn" onclick="toggleSection('commCollapsibleBody', 'commHeaderBar', '1.15rem')">📂 展開 / 收合</button>
+      </div>
     </div>
 
+    <div id="commCollapsibleBody" style="display: none;">
     <div class="comm-control-grid">
       <div class="switch-card">
         <div>
@@ -1486,6 +1663,9 @@
     </div>
   </div>
 
+    </div>
+  </div>
+
   <!-- 🏫 系統開發者專用 3：申請開通新班級／補習班審核與月租訂閱管理 -->
   <div class="container dev-container" id="devApplicationSection" style="display: none;">
     <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
@@ -1505,13 +1685,15 @@
 
   <!-- 📋 功課＆考試布告欄（補習班模式自動隱藏） -->
   <div class="container" id="classBoardSection">
-    <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
+    <div class="section-header-bar" id="boardHeaderBar">
       <div>
         <h3 id="boardSectionHeading">📋 功課＆考試布告欄（老師 / 各科小老師共同維護）</h3>
         <div class="hint">設定為「考試」且日期為明天時，學生端、家長端與管理端最上方會自動跳出提醒</div>
       </div>
+      <button type="button" class="pw-edit-btn" onclick="toggleSection('boardCollapsibleBody', 'boardHeaderBar', '1.25rem')">📂 展開 / 收合</button>
     </div>
 
+    <div id="boardCollapsibleBody" style="display: none;">
     <div class="form-row" style="margin-bottom: 0.75rem;">
       <div class="form-group" style="max-width: 140px; min-width: 120px;">
         <label for="boardSubjectInput">科目</label>
@@ -1547,6 +1729,9 @@
     </div>
   </div>
 
+    </div>
+  </div>
+
   <!-- 區塊二：各科平均與總平均總排名總覽 -->
   <div class="container" id="adminRankSection">
     <div class="section-header-bar" id="rankHeaderBar">
@@ -1578,6 +1763,155 @@
       <thead id="printDetailHead"></thead>
       <tbody id="printDetailBody"></tbody>
     </table>
+  </div>
+
+  <!-- 📉 模組一：段考／模考自動進退步追蹤與預警系統（可收合） -->
+  <div class="container" id="progressAlertSection">
+    <div class="section-header-bar" id="progressHeaderBar">
+      <div>
+        <h3 id="progressSectionHeading">📉 成績進退步自動追蹤與輔導預警</h3>
+        <div class="hint">自動比對每位成員「最近一次測驗」與「前一次測驗」分數變化，自動標示進步王與退步達預警門檻名單</div>
+      </div>
+      <div class="btn-group no-print">
+        <span class="badge mono" id="progressAlertSummaryBadge">分析中...</span>
+        <button type="button" class="pw-edit-btn" onclick="toggleSection('progressCollapsibleBody', 'progressHeaderBar', '1.25rem')">📂 展開 / 收合</button>
+      </div>
+    </div>
+
+    <div id="progressCollapsibleBody" style="display: none;">
+      <div class="ops-toolbar">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <label for="progressSubjectFilter" style="margin:0;">比對科目：</label>
+          <select id="progressSubjectFilter" style="width:auto; min-height:38px; padding:0.35rem 0.7rem;" onchange="renderProgressTracking()">
+            <option value="__ALL__">跨科總體近期趨勢（最近兩場）</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <label for="regressThresholdInput" style="margin:0;">⚠️ 退步預警門檻（下滑達幾分）：</label>
+          <input type="number" id="regressThresholdInput" value="10" min="1" max="100" style="width:82px; min-height:38px; padding:0.35rem 0.6rem;" onchange="renderProgressTracking()">
+        </div>
+      </div>
+
+      <div class="summary-grid" id="progressKpiCards"></div>
+
+      <div class="table-scroll-wrap">
+        <table style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th>狀態標記</th>
+              <th id="thProgSeat">座號</th>
+              <th>姓名</th>
+              <th>前次測驗成績</th>
+              <th>最新測驗成績</th>
+              <th>進退步幅度</th>
+              <th class="no-print">快速聯絡 / 圖卡</th>
+            </tr>
+          </thead>
+          <tbody id="progressTableBody">
+            <tr><td colspan="7">尚無足夠測驗場次可供比對（至少需 2 場測驗）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📱 模組二：QR Code 點名與到班即時通知系統（可收合） -->
+  <div class="container" id="attendanceQrSection">
+    <div class="section-header-bar" id="attHeaderBar">
+      <div>
+        <h3 id="attSectionHeading">📱 QR Code 點名與到班即時通知</h3>
+        <div class="hint">支援鏡頭掃描專屬 QR Code 或一鍵點擊簽到，到班／遲到／缺席狀態即時同步並可通知家長</div>
+      </div>
+      <div class="btn-group no-print">
+        <span class="badge mono" id="attTodayBadge">今日已到：0 / 0</span>
+        <button type="button" class="pw-edit-btn" onclick="toggleSection('attCollapsibleBody', 'attHeaderBar', '1.25rem')">📂 展開 / 收合</button>
+      </div>
+    </div>
+
+    <div id="attCollapsibleBody" style="display: none;">
+      <div class="ops-toolbar">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <label for="attDateInput" style="margin:0;">📅 點名日期：</label>
+          <input type="date" id="attDateInput" style="width:auto; min-height:38px; padding:0.35rem 0.7rem;" onchange="loadAttendanceForDate()">
+          <button type="button" class="chat-portal-btn" style="min-height:38px; padding:0.42rem 0.85rem;" onclick="openQrScannerModal()">📷 開啟 QR 掃描點名</button>
+          <button type="button" class="pw-edit-btn" style="min-height:38px; padding:0.42rem 0.85rem;" onclick="openQrPassModal()">🪪 產生全班 QR 證件卡</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="resolve-btn" style="min-height:38px;" onclick="markAllPresent()">✅ 一鍵全員到齊</button>
+          <button type="button" class="excel-btn" style="min-height:38px; padding:0.42rem 0.85rem;" onclick="exportAttendanceExcel()">📥 匯出點名表</button>
+        </div>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th id="thAttSeat">座號</th>
+              <th>姓名</th>
+              <th>目前出缺席狀態</th>
+              <th>簽到時間</th>
+              <th>快速切換點名</th>
+              <th>家長到班通知</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody">
+            <tr><td colspan="6">載入點名名單中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 💰 模組三：補習班學費帳單與繳費狀態管理（補習班模式專屬・可收合） -->
+  <div class="container" id="cramBillingSection" style="display: none; border: 1.5px solid var(--accent-emerald);">
+    <div class="section-header-bar" id="billingHeaderBar">
+      <div>
+        <h3>💰 補習班學費帳單與繳費狀態管理 <span class="type-pill-hw">補習班財務模組</span></h3>
+        <div class="hint">按月／期別管理每位學員學費金額、已繳與未繳篩選、收款備註，並支援一鍵匯出對帳報表</div>
+      </div>
+      <div class="btn-group no-print">
+        <span class="badge mono" id="billingSummaryBadge" style="background:var(--accent-emerald-soft); color:var(--accent-emerald);">實收：NT$ 0</span>
+        <button type="button" class="pw-edit-btn" onclick="toggleSection('billingCollapsibleBody', 'billingHeaderBar', '1.25rem')">📂 展開 / 收合</button>
+      </div>
+    </div>
+
+    <div id="billingCollapsibleBody" style="display: none;">
+      <div class="ops-toolbar">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <label for="billingMonthInput" style="margin:0;">📆 帳單月份：</label>
+          <input type="month" id="billingMonthInput" style="width:auto; min-height:38px; padding:0.35rem 0.7rem;" onchange="loadCramBillingData()">
+          <select id="billingStatusFilter" style="width:auto; min-height:38px; padding:0.35rem 0.7rem;" onchange="renderCramBillingTable()">
+            <option value="all">顯示全部學員</option>
+            <option value="unpaid">⏳ 僅看未繳費</option>
+            <option value="paid">✅ 僅看已繳費</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="pw-edit-btn" style="min-height:38px; padding:0.42rem 0.85rem;" onclick="batchInitMonthlyBills()">⚡ 批次設定本月學費</button>
+          <button type="button" class="excel-btn" style="min-height:38px; padding:0.42rem 0.85rem;" onclick="exportBillingExcel()">📥 匯出財務對帳表</button>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="billingKpiCards"></div>
+
+      <div class="table-scroll-wrap">
+        <table style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>學員姓名</th>
+              <th>應繳學費 (NT$)</th>
+              <th>繳費狀態</th>
+              <th>繳費日期 / 備註</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="billingTableBody">
+            <tr><td colspan="6">載入帳單資料中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- 區塊三：雲端原始紀錄庫 -->
@@ -2325,9 +2659,11 @@
       const tomorrowBanner = document.getElementById('tomorrowExamBanner');
       const pwaBanner = document.getElementById('pwaNotifyBanner');
 
+      const cramBillingSection = document.getElementById('cramBillingSection');
       if (chatPortalBtn) chatPortalBtn.style.display = isCramMode ? 'none' : 'inline-flex';
       if (commSection) commSection.style.display = isCramMode ? 'none' : 'block';
       if (classBoardSection) classBoardSection.style.display = isCramMode ? 'none' : 'block';
+      if (cramBillingSection) cramBillingSection.style.display = isCramMode ? 'block' : 'none';
       if (tomorrowBanner && isCramMode) tomorrowBanner.style.display = 'none';
       if (pwaBanner && isCramMode) pwaBanner.style.display = 'none';
       else checkPwaNotificationBanner();
@@ -2382,6 +2718,8 @@
         document.getElementById('pwSectionHeading').innerText = '🔑 學員與家長帳號密碼管理';
         document.getElementById('pwSectionHint').innerText = '學員或家長若忘記密碼，班主任可直接在此為其設定新密碼（預設皆為 123456）。';
         document.getElementById('thPwSeat').innerText = '編號';
+        if (document.getElementById('thProgSeat')) document.getElementById('thProgSeat').innerText = '編號';
+        if (document.getElementById('thAttSeat')) document.getElementById('thAttSeat').innerText = '編號';
         document.getElementById('thPwName').innerText = '學員姓名';
         document.getElementById('thPwCode').innerText = '學員帳號';
       } else {
@@ -2397,6 +2735,8 @@
         document.getElementById('pwSectionHeading').innerText = '🔑 學生與家長帳號密碼管理';
         document.getElementById('pwSectionHint').innerText = '學生或家長若忘記密碼，老師可直接在此為其設定新密碼（預設皆為 123456）。';
         document.getElementById('thPwSeat').innerText = '座號';
+        if (document.getElementById('thProgSeat')) document.getElementById('thProgSeat').innerText = '座號';
+        if (document.getElementById('thAttSeat')) document.getElementById('thAttSeat').innerText = '座號';
         document.getElementById('thPwName').innerText = '學生姓名';
         document.getElementById('thPwCode').innerText = '學生學號';
       }
@@ -2509,7 +2849,15 @@
       `).join('');
 
       renderStudentAccounts();
-      await Promise.all([refreshScoresData(), loadClassBoard(), loadClassCommSwitches(), loadEmbeddedDmMessages(), loadLiveCallLogs()]);
+      await Promise.all([
+        refreshScoresData(),
+        loadClassBoard(),
+        loadClassCommSwitches(),
+        loadEmbeddedDmMessages(),
+        loadLiveCallLogs(),
+        loadAttendanceForDate(),
+        loadCramBillingData()
+      ]);
     }
 
     /* ================= 師生／親師即時聯絡控制台＋通聯狀態＋內建一對一對話窗 ================= */
@@ -4148,6 +4496,7 @@
         }).join('');
 
       renderAdminRankOverview();
+      renderProgressTracking();
       renderAdminHistory();
     }
 
@@ -4410,6 +4759,7 @@
         <th>姓名</th>
         ${subjects.map(sub => `<th>${escapeHtml(sub)}均分</th>`).join('')}
         <th style="color:var(--accent-blue);">個人總平均</th>
+        <th class="no-print">家長 LINE 圖卡</th>
       </tr>`;
 
       tbodyEl.innerHTML = displayList.map(st => `<tr>
@@ -4418,6 +4768,7 @@
         <td><span class="student-link" onclick="openStudentTrend('${st.id}', '${escapeHtml(st.name)}')">${escapeHtml(st.name)}</span></td>
         ${subjects.map(sub => `<td>${st.subAvgs[sub] ?? '-'}</td>`).join('')}
         <td style="font-weight:800; color:var(--accent-blue);">${st.totalAvg ?? '-'}</td>
+        <td class="no-print"><button type="button" class="card-export-btn" onclick="openStudentReportCard('${st.id}')">🖼️ 成績單圖卡</button></td>
       </tr>`).join('');
     }
 
@@ -4624,6 +4975,873 @@
       }
       await supabaseClient.auth.signOut();
       window.location.href = 'index.html';
+    }
+
+
+    /* ================= 🖼️ 一鍵生成家長 LINE 專屬成績單圖卡 ================= */
+    let latestReportCardBlob = null;
+    let latestReportCardFileName = '成績單.png';
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function openStudentReportCard(studentId) {
+      const stProfile = students.find(s => s.id === studentId);
+      if (!stProfile) {
+        alert(`找不到該${isCramMode ? '學員' : '學生'}資料！`);
+        return;
+      }
+
+      const publishedScores = allScoresCache
+        .filter(s => s.is_published !== false)
+        .sort((a, b) => new Date(a.exam_date || '2026-01-01') - new Date(b.exam_date || '2026-01-01'));
+
+      const subjects = [...new Set(publishedScores.map(s => s.subject))];
+      const stScores = publishedScores.filter(s => s.student_id === studentId);
+      if (stScores.length === 0) {
+        alert(`此${isCramMode ? '學員' : '學生'}目前尚無已發布的成績可生成圖卡！`);
+        return;
+      }
+
+      // 即時計算全班所有人的跨科總平均與排名
+      const allTotals = students.map(st => {
+        const sc = publishedScores.filter(x => x.student_id === st.id);
+        let sum = 0, cnt = 0;
+        subjects.forEach(sub => {
+          const items = sc.filter(x => x.subject === sub);
+          if (items.length > 0) {
+            sum += Math.round((items.reduce((a, b) => a + b.score, 0) / items.length) * 10) / 10;
+            cnt++;
+          }
+        });
+        return { id: st.id, avg: cnt > 0 ? Math.round((sum / cnt) * 10) / 10 : null };
+      }).filter(x => x.avg !== null).sort((a, b) => b.avg - a.avg);
+
+      const subAvgs = {};
+      subjects.forEach(sub => {
+        const items = stScores.filter(x => x.subject === sub);
+        if (items.length > 0) {
+          subAvgs[sub] = Math.round((items.reduce((a, b) => a + b.score, 0) / items.length) * 10) / 10;
+        }
+      });
+
+      const myStat = allTotals.find(x => x.id === studentId);
+      const myTotalAvg = myStat ? myStat.avg : '-';
+      const myRank = myStat ? allTotals.findIndex(x => x.avg === myStat.avg) + 1 : '-';
+      const recentExams = stScores.slice(-5);
+      const activeSubs = Object.keys(subAvgs);
+
+      const W = 1080, H = 1380;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 背景底色
+      ctx.fillStyle = '#F3F4F6';
+      ctx.fillRect(0, 0, W, H);
+
+      // 頂部深藍漸層橫幅
+      const headerGrad = ctx.createLinearGradient(0, 0, W, 310);
+      headerGrad.addColorStop(0, '#0F172A');
+      headerGrad.addColorStop(1, '#1E3A8A');
+      ctx.fillStyle = headerGrad;
+      ctx.fillRect(0, 0, W, 310);
+
+      // 系統膠囊標籤
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      roundRectPath(ctx, 64, 52, 315, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = '800 20px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillText('NEXUS GRADE // 學習成效報告', 86, 80);
+
+      // 班級／補習班名稱
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 44px "Noto Sans TC", sans-serif';
+      ctx.fillText(currentClassName, 64, 152);
+
+      // 學生姓名、座號與家長帳號
+      const seatLabel = stProfile.seat_number != null
+        ? `${isCramMode ? '學員編號' : '座號'} ${String(stProfile.seat_number).padStart(2, '0')}`
+        : '';
+      const userCode = stProfile.email ? stProfile.email.split('@')[0].toUpperCase() : '';
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '700 30px "Noto Sans TC", sans-serif';
+      ctx.fillText(`${isCramMode ? '學員' : '學生'}：${stProfile.name}   ${seatLabel ? '｜ ' + seatLabel : ''}`, 64, 212);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 22px "Noto Sans TC", sans-serif';
+      ctx.fillText(`製表日期：${new Date().toLocaleDateString('zh-TW')}   ｜   家長查分帳號：F${userCode}`, 64, 258);
+
+      // KPI 雙卡：跨科總平均 & 全班排名
+      const cardY = 282, cardH = 190, cardW = 460;
+      ctx.fillStyle = '#FFFFFF';
+      roundRectPath(ctx, 64, cardY, cardW, cardH, 24);
+      ctx.fill();
+      ctx.strokeStyle = '#E5E7EB';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '800 24px "Noto Sans TC", sans-serif';
+      ctx.fillText('📊 個人跨科總平均', 98, cardY + 52);
+      ctx.fillStyle = '#1D4ED8';
+      ctx.font = '900 74px "JetBrains Mono", "Inter", sans-serif';
+      ctx.fillText(`${myTotalAvg}`, 98, cardY + 138);
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '700 26px "Noto Sans TC", sans-serif';
+      ctx.fillText('分', 295, cardY + 135);
+
+      ctx.fillStyle = '#FFFFFF';
+      roundRectPath(ctx, 556, cardY, cardW, cardH, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '800 24px "Noto Sans TC", sans-serif';
+      ctx.fillText(isCramMode ? '🏆 班別總排名' : '🏆 全班總排名', 590, cardY + 52);
+      ctx.fillStyle = '#047857';
+      ctx.font = '900 68px "JetBrains Mono", "Noto Sans TC", sans-serif';
+      ctx.fillText(myRank !== '-' ? `第 ${myRank} 名` : '尚無排名', 590, cardY + 136);
+      if (allTotals.length > 0 && myRank !== '-') {
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText(`/ 共 ${allTotals.length} 人`, 855, cardY + 135);
+      }
+
+      // 各科平均表現卡片
+      const subBoxY = 504;
+      ctx.fillStyle = '#FFFFFF';
+      roundRectPath(ctx, 64, subBoxY, 952, 220, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#111827';
+      ctx.font = '900 26px "Noto Sans TC", sans-serif';
+      ctx.fillText('📚 各科平均表現', 98, subBoxY + 50);
+
+      if (activeSubs.length > 0) {
+        const displaySubs = activeSubs.slice(0, 5);
+        const pillW = Math.floor((884 - (displaySubs.length - 1) * 16) / displaySubs.length);
+        displaySubs.forEach((sub, idx) => {
+          const px = 98 + idx * (pillW + 16);
+          const py = subBoxY + 76;
+          ctx.fillStyle = '#EFF6FF';
+          roundRectPath(ctx, px, py, pillW, 114, 16);
+          ctx.fill();
+
+          ctx.fillStyle = '#1E40AF';
+          ctx.font = '800 22px "Noto Sans TC", sans-serif';
+          ctx.fillText(sub, px + 20, py + 42);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = '900 38px "JetBrains Mono", sans-serif';
+          ctx.fillText(`${subAvgs[sub]}`, px + 20, py + 92);
+        });
+      }
+
+      // 近期測驗成績與班平均對照
+      const listBoxY = 756;
+      ctx.fillStyle = '#FFFFFF';
+      roundRectPath(ctx, 64, listBoxY, 952, 470, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#111827';
+      ctx.font = '900 26px "Noto Sans TC", sans-serif';
+      ctx.fillText(`📈 近期測驗成績與${isCramMode ? '班別' : '全班'}平均對照`, 98, listBoxY + 50);
+
+      recentExams.forEach((ex, idx) => {
+        const rowY = listBoxY + 84 + idx * 72;
+        if (idx % 2 === 0) {
+          ctx.fillStyle = '#F9FAFB';
+          roundRectPath(ctx, 92, rowY - 12, 896, 60, 12);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#2563EB';
+        ctx.font = '800 21px "Noto Sans TC", sans-serif';
+        ctx.fillText(`【${ex.subject || '測驗'}】`, 108, rowY + 26);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText((ex.exam_name || '').slice(0, 16), 225, rowY + 26);
+
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '600 20px "Noto Sans TC", sans-serif';
+        ctx.fillText(`班均 ${ex.class_avg ?? '-'}`, 630, rowY + 26);
+
+        const isHigher = ex.class_avg != null && Number(ex.score) >= Number(ex.class_avg);
+        ctx.fillStyle = isHigher ? '#047857' : '#DC2626';
+        ctx.font = '900 28px "JetBrains Mono", sans-serif';
+        ctx.fillText(`${ex.score} 分`, 810, rowY + 28);
+      });
+
+      // 底部家長提示橫幅
+      ctx.fillStyle = '#111827';
+      roundRectPath(ctx, 64, 1252, 952, 82, 18);
+      ctx.fill();
+      ctx.fillStyle = '#F9FAFB';
+      ctx.font = '700 22px "Noto Sans TC", sans-serif';
+      ctx.fillText(`💡 手機免下載 App，輸入家長帳號 F${userCode} 即可隨時查看完整趨勢圖`, 96, 1301);
+
+      document.getElementById('reportCardModalTitle').innerText = `🖼️ ${stProfile.name}－家長 LINE 成績單圖卡`;
+      document.getElementById('reportCardPreviewImg').src = canvas.toDataURL('image/png');
+      latestReportCardFileName = `${currentClassName}_${stProfile.name}_成績單圖卡.png`;
+      canvas.toBlob(blob => { latestReportCardBlob = blob; }, 'image/png');
+      document.getElementById('reportCardModal').style.display = 'flex';
+    }
+
+    function closeReportCardModal() {
+      document.getElementById('reportCardModal').style.display = 'none';
+    }
+
+    function downloadReportCardPng() {
+      const img = document.getElementById('reportCardPreviewImg');
+      if (!img || !img.src) return;
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = latestReportCardFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function shareReportCardNative() {
+      if (latestReportCardBlob && navigator.canShare) {
+        const file = new File([latestReportCardBlob], latestReportCardFileName, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: latestReportCardFileName.replace('.png', ''), files: [file] });
+            return;
+          } catch (e) {}
+        }
+      }
+      downloadReportCardPng();
+      alert('已為您下載成績單 PNG 圖卡，請直接開啟 LINE 選擇圖片傳送給家長！');
+    }
+
+
+    /* ================= 📉 模組一：成績進退步自動追蹤與輔導預警 ================= */
+    function renderProgressTracking() {
+      const publishedScores = allScoresCache
+        .filter(s => s.is_published !== false)
+        .sort((a, b) => {
+          const dDiff = new Date(a.exam_date || '2026-01-01') - new Date(b.exam_date || '2026-01-01');
+          return dDiff !== 0 ? dDiff : (a.id - b.id);
+        });
+
+      const subFilterEl = document.getElementById('progressSubjectFilter');
+      const kpiEl = document.getElementById('progressKpiCards');
+      const tbodyEl = document.getElementById('progressTableBody');
+      const badgeEl = document.getElementById('progressAlertSummaryBadge');
+      if (!subFilterEl || !tbodyEl) return;
+
+      const subjects = [...new Set(publishedScores.map(s => s.subject))];
+      const prevSelected = subFilterEl.value || '__ALL__';
+      subFilterEl.innerHTML = `<option value="__ALL__">全科近期測驗比對（最近兩場）</option>` +
+        subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}科（最近兩場比對）</option>`).join('');
+      if ([...subFilterEl.options].some(o => o.value === prevSelected)) {
+        subFilterEl.value = prevSelected;
+      }
+
+      const targetSub = subFilterEl.value;
+      const threshold = Math.max(1, Number(document.getElementById('regressThresholdInput')?.value || 10));
+
+      const results = [];
+      students.forEach(st => {
+        const sc = publishedScores.filter(x => x.student_id === st.id && (targetSub === '__ALL__' || x.subject === targetSub));
+        if (sc.length >= 2) {
+          const prevExam = sc[sc.length - 2];
+          const currExam = sc[sc.length - 1];
+          const delta = Math.round((Number(currExam.score) - Number(prevExam.score)) * 10) / 10;
+          results.push({
+            student: st,
+            prevExam,
+            currExam,
+            delta
+          });
+        }
+      });
+
+      if (results.length === 0) {
+        if (badgeEl) badgeEl.innerText = '尚需至少 2 場測驗';
+        if (kpiEl) kpiEl.innerHTML = '';
+        tbodyEl.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">目前尚未累積 2 場以上測驗紀錄，新增第 2 場成績後將自動分析進退步！</td></tr>';
+        return;
+      }
+
+      // 依變化幅度排序（退步最多的優先置頂預警，或進步王高亮）
+      const topImprover = [...results].sort((a, b) => b.delta - a.delta)[0];
+      const regressList = results.filter(r => r.delta <= -threshold).sort((a, b) => a.delta - b.delta);
+      const improvedCount = results.filter(r => r.delta > 0).length;
+
+      if (badgeEl) {
+        badgeEl.innerText = regressList.length > 0
+          ? `⚠️ ${regressList.length} 人退步預警`
+          : `✅ 無大幅退步（${improvedCount} 人進步）`;
+      }
+
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="summary-card" style="border-color: var(--accent-emerald); background: var(--accent-emerald-soft);">
+            <div class="sub-title" style="color:var(--accent-emerald);">🚀 本期進步王</div>
+            <div class="sub-val" style="font-size:1.15rem; color:var(--accent-emerald);">
+              ${topImprover && topImprover.delta > 0 ? `${escapeHtml(topImprover.student.name)} (+${topImprover.delta})` : '持平中'}
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="sub-title">📈 進步人數</div>
+            <div class="sub-val" style="color:var(--accent-blue);">${improvedCount} 人</div>
+          </div>
+          <div class="summary-card" style="${regressList.length > 0 ? 'border-color: var(--accent-rose); background: var(--accent-rose-soft);' : ''}">
+            <div class="sub-title" style="${regressList.length > 0 ? 'color:var(--accent-rose);' : ''}">⚠️ 退步預警 (≥${threshold}分)</div>
+            <div class="sub-val" style="${regressList.length > 0 ? 'color:var(--accent-rose);' : ''}">${regressList.length} 人</div>
+          </div>
+        `;
+      }
+
+      // 排序：退步預警最前面，接著進步王，其餘依座號
+      const displaySorted = [...results].sort((a, b) => {
+        const aWarn = a.delta <= -threshold ? 0 : (a.delta > 0 ? 1 : 2);
+        const bWarn = b.delta <= -threshold ? 0 : (b.delta > 0 ? 1 : 2);
+        if (aWarn !== bWarn) return aWarn - bWarn;
+        return a.delta - b.delta;
+      });
+
+      tbodyEl.innerHTML = displaySorted.map(item => {
+        const isWarn = item.delta <= -threshold;
+        const isTop = topImprover && topImprover.delta > 0 && item.student.id === topImprover.student.id;
+        let statusTag = '<span class="trend-delta-flat">持平 / 微幅波動</span>';
+        if (isWarn) statusTag = '<span class="type-pill-exam">⚠️ 退步預警・建議關懷</span>';
+        else if (isTop) statusTag = '<span class="type-pill-hw">🚀 進步王</span>';
+        else if (item.delta > 0) statusTag = '<span class="trend-delta-up">▲ 穩定進步</span>';
+
+        const deltaHtml = item.delta > 0
+          ? `<span class="trend-delta-up">+${item.delta} 分</span>`
+          : item.delta < 0
+            ? `<span class="trend-delta-down">${item.delta} 分</span>`
+            : `<span class="trend-delta-flat">0 分</span>`;
+
+        return `
+          <tr style="${isWarn ? 'background: var(--accent-rose-soft);' : ''}">
+            <td>${statusTag}</td>
+            <td>${item.student.seat_number ?? '-'}</td>
+            <td><span class="student-link" onclick="openStudentTrend('${item.student.id}', '${escapeHtml(item.student.name)}')">${escapeHtml(item.student.name)}</span></td>
+            <td>${escapeHtml(item.prevExam.subject)}・${escapeHtml(item.prevExam.exam_name)}：<strong>${item.prevExam.score}</strong></td>
+            <td>${escapeHtml(item.currExam.subject)}・${escapeHtml(item.currExam.exam_name)}：<strong>${item.currExam.score}</strong></td>
+            <td>${deltaHtml}</td>
+            <td class="no-print">
+              <button type="button" class="card-export-btn" onclick="openStudentReportCard('${item.student.id}')">🖼️ 成績單圖卡</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ================= 📱 模組二：QR Code 點名與到班即時通知 ================= */
+    document.getElementById('attDateInput').value = getLocalDateStr(0);
+    let attendanceMap = {}; // student_id -> { status, checkin_time, notified }
+    let qrVideoStream = null;
+    let qrScanTimer = null;
+
+    function getAttendanceStorageKey(dateStr) {
+      return `nexus_att_${currentClassName}_${dateStr}`;
+    }
+
+    async function loadAttendanceForDate() {
+      const dateStr = document.getElementById('attDateInput')?.value || getLocalDateStr(0);
+      attendanceMap = {};
+
+      // 優先從 localStorage 載入即時快取，並嘗試同步 Supabase attendance_logs（若資料表存在）
+      try {
+        const cached = localStorage.getItem(getAttendanceStorageKey(dateStr));
+        if (cached) attendanceMap = JSON.parse(cached);
+      } catch (e) {}
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('attendance_logs')
+          .select('*')
+          .eq('class_name', currentClassName)
+          .eq('att_date', dateStr);
+
+        if (!error && Array.isArray(data)) {
+          data.forEach(row => {
+            attendanceMap[row.student_id] = {
+              status: row.status || 'present',
+              checkin_time: row.checkin_time || '',
+              notified: Boolean(row.parent_notified)
+            };
+          });
+          localStorage.setItem(getAttendanceStorageKey(dateStr), JSON.stringify(attendanceMap));
+        }
+      } catch (e) {}
+
+      renderAttendanceTable();
+    }
+
+    async function setStudentAttendance(studentId, status, autoNotifyParent = false) {
+      const dateStr = document.getElementById('attDateInput')?.value || getLocalDateStr(0);
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const prev = attendanceMap[studentId] || {};
+
+      attendanceMap[studentId] = {
+        status,
+        checkin_time: (status === 'present' || status === 'late') ? (prev.checkin_time || timeStr) : '-',
+        notified: autoNotifyParent ? true : Boolean(prev.notified)
+      };
+
+      localStorage.setItem(getAttendanceStorageKey(dateStr), JSON.stringify(attendanceMap));
+      renderAttendanceTable();
+
+      // 同步寫入雲端（若尚未建表則靜默保留本機紀錄不報錯）
+      try {
+        await supabaseClient.from('attendance_logs').upsert({
+          class_name: currentClassName,
+          att_date: dateStr,
+          student_id: studentId,
+          status,
+          checkin_time: attendanceMap[studentId].checkin_time,
+          parent_notified: attendanceMap[studentId].notified,
+          updated_by: currentUserLabel
+        }, { onConflict: 'class_name,att_date,student_id' });
+      } catch (e) {}
+
+      if (autoNotifyParent) {
+        await sendAttendanceParentNotice(studentId, true);
+      }
+    }
+
+    async function sendAttendanceParentNotice(studentId, silent = false) {
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+      const dateStr = document.getElementById('attDateInput')?.value || getLocalDateStr(0);
+      const rec = attendanceMap[studentId] || { status: 'present', checkin_time: '' };
+      const statusTextMap = {
+        present: `已於 ${rec.checkin_time || '剛剛'} 準時到班簽到 ✅`,
+        late: `已於 ${rec.checkin_time || '剛剛'} 到班（遲到）⏰`,
+        absent: `今日（${dateStr}）尚未到班（缺席）⚠️`,
+        leave: `今日（${dateStr}）已登記請假 📝`
+      };
+      const msgText = `【到班出缺席通知】${currentClassName} ${st.name} 同學${statusTextMap[rec.status] || '已完成點名'}。`;
+
+      attendanceMap[studentId] = { ...rec, notified: true };
+      localStorage.setItem(getAttendanceStorageKey(dateStr), JSON.stringify(attendanceMap));
+      renderAttendanceTable();
+
+      // 若學校版且該生家長帳號存在，直接透過系統一對一訊息發送通知給家長
+      const userCode = st.email ? st.email.split('@')[0].toLowerCase() : '';
+      const parentObj = parentAccountsList.find(p => p.parent_of_student_id === st.id) ||
+                        parentAccountsList.find(p => p.email && p.email.split('@')[0].toLowerCase() === `f${userCode}`);
+
+      if (!isCramMode && parentObj) {
+        try {
+          await supabaseClient.from('chat_messages').insert([{
+            channel_type: 'dm',
+            class_name: currentClassName,
+            sender_id: currentUserId,
+            sender_name: currentUserLabel,
+            sender_role: currentUserProfile?.role || 'teacher',
+            receiver_id: parentObj.id,
+            content: msgText
+          }]);
+          if (!silent) alert(`✅ 已透過系統私訊發送「${st.name}」的到班通知給家長！`);
+          return;
+        } catch (e) {}
+      }
+
+      if (!silent) {
+        try {
+          await navigator.clipboard.writeText(msgText);
+          alert(`📋 已為您複製家長通知訊息（可直接貼上 LINE 傳送）：
+
+${msgText}`);
+        } catch (e) {
+          alert(`家長通知內容：
+
+${msgText}`);
+        }
+      }
+    }
+
+    async function markAllPresent() {
+      if (students.length === 0) return;
+      if (!confirm(`確定要將「${currentClassName}」全部 ${students.length} 位${isCramMode ? '學員' : '學生'}標記為【準時到班】嗎？`)) return;
+      for (const st of students) {
+        if (!attendanceMap[st.id] || attendanceMap[st.id].status !== 'present') {
+          await setStudentAttendance(st.id, 'present', false);
+        }
+      }
+    }
+
+    function renderAttendanceTable() {
+      const tbody = document.getElementById('attendanceTableBody');
+      const badgeEl = document.getElementById('attTodayBadge');
+      if (!tbody) return;
+
+      if (students.length === 0) {
+        if (badgeEl) badgeEl.innerText = '今日已到：0 / 0';
+        tbody.innerHTML = `<tr><td colspan="6">目前尚無${isCramMode ? '學員' : '學生'}名單</td></tr>`;
+        return;
+      }
+
+      let presentCount = 0;
+      students.forEach(s => {
+        const st = attendanceMap[s.id]?.status;
+        if (st === 'present' || st === 'late') presentCount++;
+      });
+      if (badgeEl) badgeEl.innerText = `今日已到：${presentCount} / ${students.length}`;
+
+      tbody.innerHTML = students.map(s => {
+        const rec = attendanceMap[s.id] || { status: 'unmarked', checkin_time: '-', notified: false };
+        let pillHtml = '<span class="trend-delta-flat">⏳ 未點名</span>';
+        if (rec.status === 'present') pillHtml = '<span class="att-status-pill att-present">✅ 準時到班</span>';
+        else if (rec.status === 'late') pillHtml = '<span class="att-status-pill att-late">⏰ 遲到</span>';
+        else if (rec.status === 'absent') pillHtml = '<span class="att-status-pill att-absent">❌ 缺席</span>';
+        else if (rec.status === 'leave') pillHtml = '<span class="att-status-pill att-leave">📝 請假</span>';
+
+        return `
+          <tr>
+            <td>${s.seat_number ?? '-'}</td>
+            <td><strong>${escapeHtml(s.name)}</strong></td>
+            <td>${pillHtml}</td>
+            <td class="mono" style="font-size:0.84rem;">${escapeHtml(rec.checkin_time || '-')}</td>
+            <td>
+              <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                <button type="button" class="resolve-btn" style="padding:0.25rem 0.55rem; min-height:30px; font-size:0.76rem;" onclick="setStudentAttendance('${s.id}', 'present')">到班</button>
+                <button type="button" class="edit-btn" style="padding:0.25rem 0.55rem; min-height:30px; font-size:0.76rem;" onclick="setStudentAttendance('${s.id}', 'late')">遲到</button>
+                <button type="button" class="del-btn" style="padding:0.25rem 0.55rem; min-height:30px; font-size:0.76rem;" onclick="setStudentAttendance('${s.id}', 'absent')">缺席</button>
+                <button type="button" class="pw-edit-btn" style="padding:0.25rem 0.55rem; min-height:30px; font-size:0.76rem;" onclick="setStudentAttendance('${s.id}', 'leave')">請假</button>
+              </div>
+            </td>
+            <td>
+              <button type="button" class="card-export-btn" onclick="sendAttendanceParentNotice('${s.id}', false)">
+                ${rec.notified ? '✓ 已通知家長' : '📲 通知家長'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openQrPassModal() {
+      const container = document.getElementById('qrCardsContainer');
+      document.getElementById('qrPassModalTitle').innerText = `🪪 ${currentClassName}－專屬點名 QR Code 識別卡`;
+      container.innerHTML = students.map(s => `
+        <div class="qr-student-card">
+          <div style="font-size:0.75rem; font-weight:800; color:#2563EB;">${escapeHtml(currentClassName)}</div>
+          <div class="qr-box-holder" id="qr_holder_${s.id}"></div>
+          <div style="font-weight:900; font-size:1rem;">${s.seat_number ?? '-'}號 ${escapeHtml(s.name)}</div>
+          <div class="mono" style="font-size:0.72rem; color:#6B7280;">CODE: ${s.seat_number ?? s.id.slice(0, 6)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('qrPassModal').style.display = 'flex';
+
+      if (typeof QRCode !== 'undefined') {
+        students.forEach(s => {
+          const holder = document.getElementById(`qr_holder_${s.id}`);
+          if (holder) {
+            holder.innerHTML = '';
+            new QRCode(holder, {
+              text: `NEXUS_ATT:${currentClassName}:${s.id}`,
+              width: 116,
+              height: 116,
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          }
+        });
+      }
+    }
+
+    function closeQrPassModal() {
+      document.getElementById('qrPassModal').style.display = 'none';
+    }
+
+    async function openQrScannerModal() {
+      const modal = document.getElementById('qrScannerModal');
+      const statusEl = document.getElementById('qrScanResultBanner');
+      const videoEl = document.getElementById('qrScannerVideo');
+      modal.style.display = 'flex';
+      statusEl.style.color = 'var(--accent-blue)';
+      statusEl.innerText = '正在啟動相機鏡頭...';
+
+      try {
+        qrVideoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        videoEl.srcObject = qrVideoStream;
+        await videoEl.play();
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          statusEl.innerText = '🟢 相機就緒！請將學生 QR Code 對準鏡頭';
+          qrScanTimer = setInterval(async () => {
+            try {
+              const codes = await detector.detect(videoEl);
+              if (codes && codes.length > 0) {
+                const rawVal = codes[0].rawValue || '';
+                if (rawVal.startsWith('NEXUS_ATT:')) {
+                  const parts = rawVal.split(':');
+                  const stId = parts[2];
+                  const st = students.find(x => x.id === stId);
+                  if (st) {
+                    await setStudentAttendance(st.id, 'present', true);
+                    statusEl.style.color = 'var(--accent-emerald)';
+                    statusEl.innerText = `✅ 掃描成功！${st.seat_number ?? ''}號 ${st.name} 已完成到班簽到`;
+                  }
+                }
+              }
+            } catch (e) {}
+          }, 700);
+        } else {
+          statusEl.style.color = 'var(--accent-amber)';
+          statusEl.innerText = '此瀏覽器不支援自動條碼辨識，請使用下方「快速輸入座號/編號簽到」';
+        }
+      } catch (err) {
+        statusEl.style.color = 'var(--accent-amber)';
+        statusEl.innerText = '未偵測到相機鏡頭，請直接使用下方輸入座號/編號快速簽到';
+      }
+    }
+
+    function closeQrScannerModal() {
+      if (qrScanTimer) {
+        clearInterval(qrScanTimer);
+        qrScanTimer = null;
+      }
+      if (qrVideoStream) {
+        qrVideoStream.getTracks().forEach(t => t.stop());
+        qrVideoStream = null;
+      }
+      document.getElementById('qrScannerModal').style.display = 'none';
+    }
+
+    async function manualQuickCheckIn() {
+      const inputEl = document.getElementById('qrManualSeatInput');
+      const statusEl = document.getElementById('qrScanResultBanner');
+      const raw = (inputEl.value || '').trim();
+      if (!raw) return;
+
+      const st = students.find(s => String(s.seat_number) === raw || s.name === raw);
+      if (!st) {
+        statusEl.style.color = 'var(--accent-rose)';
+        statusEl.innerText = `⚠️ 找不到座號／姓名為「${raw}」的成員！`;
+        return;
+      }
+
+      await setStudentAttendance(st.id, 'present', true);
+      inputEl.value = '';
+      statusEl.style.color = 'var(--accent-emerald)';
+      statusEl.innerText = `✅ 簽到成功！${st.seat_number ?? ''}號 ${st.name} 已登記到班！`;
+    }
+
+    function exportAttendanceExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const dateStr = document.getElementById('attDateInput')?.value || getLocalDateStr(0);
+      const statusLabel = { present: '準時到班', late: '遲到', absent: '缺席', leave: '請假', unmarked: '未點名' };
+      const rows = [
+        [isCramMode ? '學員編號' : '座號', '姓名', '日期', '出缺席狀態', '簽到時間', '家長通知狀態'],
+        ...students.map(s => {
+          const rec = attendanceMap[s.id] || { status: 'unmarked', checkin_time: '-', notified: false };
+          return [s.seat_number ?? '', s.name, dateStr, statusLabel[rec.status] || '未點名', rec.checkin_time || '-', rec.notified ? '已通知' : '未通知'];
+        })
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '出缺席點名表');
+      XLSX.writeFile(wb, `${currentClassName}_點名表_${dateStr}.xlsx`);
+    }
+
+    /* ================= 💰 模組三：補習班學費帳單與繳費狀態管理 ================= */
+    const nowInit = new Date();
+    document.getElementById('billingMonthInput').value = `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}`;
+    let cramBillingMap = {}; // student_id -> { amount, status, paid_date, note }
+
+    function getBillingStorageKey(monthStr) {
+      return `nexus_bill_${currentClassName}_${monthStr}`;
+    }
+
+    async function loadCramBillingData() {
+      if (!isCramMode) return;
+      const monthStr = document.getElementById('billingMonthInput')?.value || `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}`;
+      cramBillingMap = {};
+
+      try {
+        const cached = localStorage.getItem(getBillingStorageKey(monthStr));
+        if (cached) cramBillingMap = JSON.parse(cached);
+      } catch (e) {}
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('cram_tuition_bills')
+          .select('*')
+          .eq('class_name', currentClassName)
+          .eq('billing_month', monthStr);
+
+        if (!error && Array.isArray(data)) {
+          data.forEach(row => {
+            cramBillingMap[row.student_id] = {
+              amount: Number(row.amount || 0),
+              status: row.status || 'unpaid',
+              paid_date: row.paid_date || '',
+              note: row.note || ''
+            };
+          });
+          localStorage.setItem(getBillingStorageKey(monthStr), JSON.stringify(cramBillingMap));
+        }
+      } catch (e) {}
+
+      renderCramBillingTable();
+    }
+
+    async function saveStudentBill(studentId, updates) {
+      const monthStr = document.getElementById('billingMonthInput')?.value;
+      const prev = cramBillingMap[studentId] || { amount: 3000, status: 'unpaid', paid_date: '', note: '' };
+      cramBillingMap[studentId] = { ...prev, ...updates };
+      localStorage.setItem(getBillingStorageKey(monthStr), JSON.stringify(cramBillingMap));
+      renderCramBillingTable();
+
+      try {
+        await supabaseClient.from('cram_tuition_bills').upsert({
+          class_name: currentClassName,
+          billing_month: monthStr,
+          student_id: studentId,
+          amount: cramBillingMap[studentId].amount,
+          status: cramBillingMap[studentId].status,
+          paid_date: cramBillingMap[studentId].paid_date || null,
+          note: cramBillingMap[studentId].note || ''
+        }, { onConflict: 'class_name,billing_month,student_id' });
+      } catch (e) {}
+    }
+
+    async function batchInitMonthlyBills() {
+      const feeStr = prompt('請輸入本月統一學費金額（NT$）：', '3600');
+      if (feeStr === null) return;
+      const amount = Math.max(0, Number(feeStr));
+      if (isNaN(amount)) return alert('請輸入有效數字！');
+
+      for (const st of students) {
+        const prev = cramBillingMap[st.id] || { status: 'unpaid', paid_date: '', note: '' };
+        await saveStudentBill(st.id, { ...prev, amount });
+      }
+      alert(`✅ 已為全班 ${students.length} 位學員設定本月應繳學費 NT$ ${amount.toLocaleString()}！`);
+    }
+
+    async function toggleBillPaidStatus(studentId) {
+      const prev = cramBillingMap[studentId] || { amount: 3600, status: 'unpaid', paid_date: '', note: '' };
+      const nextPaid = prev.status !== 'paid';
+      await saveStudentBill(studentId, {
+        status: nextPaid ? 'paid' : 'unpaid',
+        paid_date: nextPaid ? getLocalDateStr(0) : ''
+      });
+    }
+
+    async function editBillDetail(studentId, studentName) {
+      const prev = cramBillingMap[studentId] || { amount: 3600, status: 'unpaid', paid_date: '', note: '' };
+      const newAmt = prompt(`修改「${studentName}」應繳學費金額（NT$）：`, String(prev.amount));
+      if (newAmt === null) return;
+      const parsedAmt = Math.max(0, Number(newAmt));
+      if (isNaN(parsedAmt)) return alert('金額格式錯誤！');
+
+      const newNote = prompt(`收款備註（例如：現金已收、轉帳末五碼、兄弟姊妹折扣）：`, prev.note || '');
+      if (newNote === null) return;
+
+      await saveStudentBill(studentId, { amount: parsedAmt, note: newNote.trim() });
+    }
+
+    function renderCramBillingTable() {
+      const tbody = document.getElementById('billingTableBody');
+      const kpiEl = document.getElementById('billingKpiCards');
+      const badgeEl = document.getElementById('billingSummaryBadge');
+      const filterVal = document.getElementById('billingStatusFilter')?.value || 'all';
+      if (!tbody) return;
+
+      let totalExpected = 0, totalPaid = 0, paidCount = 0, unpaidCount = 0;
+      students.forEach(s => {
+        const b = cramBillingMap[s.id] || { amount: 3600, status: 'unpaid', paid_date: '', note: '' };
+        totalExpected += Number(b.amount || 0);
+        if (b.status === 'paid') {
+          totalPaid += Number(b.amount || 0);
+          paidCount++;
+        } else {
+          unpaidCount++;
+        }
+      });
+
+      if (badgeEl) badgeEl.innerText = `實收：NT$ ${totalPaid.toLocaleString()}`;
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="summary-card">
+            <div class="sub-title">應收學費總額</div>
+            <div class="sub-val" style="font-size:1.2rem;">NT$ ${totalExpected.toLocaleString()}</div>
+          </div>
+          <div class="summary-card" style="border-color: var(--accent-emerald); background: var(--accent-emerald-soft);">
+            <div class="sub-title" style="color:var(--accent-emerald);">✅ 已收實得 (${paidCount}人)</div>
+            <div class="sub-val" style="font-size:1.2rem; color:var(--accent-emerald);">NT$ ${totalPaid.toLocaleString()}</div>
+          </div>
+          <div class="summary-card" style="${unpaidCount > 0 ? 'border-color: var(--accent-rose); background: var(--accent-rose-soft);' : ''}">
+            <div class="sub-title" style="${unpaidCount > 0 ? 'color:var(--accent-rose);' : ''}">⏳ 待收未繳 (${unpaidCount}人)</div>
+            <div class="sub-val" style="font-size:1.2rem; ${unpaidCount > 0 ? 'color:var(--accent-rose);' : ''}">NT$ ${(totalExpected - totalPaid).toLocaleString()}</div>
+          </div>
+        `;
+      }
+
+      const filtered = students.filter(s => {
+        const b = cramBillingMap[s.id] || { status: 'unpaid' };
+        if (filterVal === 'paid') return b.status === 'paid';
+        if (filterVal === 'unpaid') return b.status !== 'paid';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);">目前篩選條件下無學員帳單</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const b = cramBillingMap[s.id] || { amount: 3600, status: 'unpaid', paid_date: '', note: '' };
+        const isPaid = b.status === 'paid';
+        return `
+          <tr>
+            <td>${s.seat_number ?? '-'}</td>
+            <td><strong>${escapeHtml(s.name)}</strong></td>
+            <td class="mono" style="font-weight:800;">NT$ ${Number(b.amount || 0).toLocaleString()}</td>
+            <td>${isPaid ? '<span class="type-pill-hw">✅ 已繳費</span>' : '<span class="type-pill-exam">⏳ 未繳費</span>'}</td>
+            <td style="font-size:0.82rem; color:var(--text-secondary);">
+              ${b.paid_date ? `📅 ${escapeHtml(b.paid_date)} ` : ''}${escapeHtml(b.note || '')}
+            </td>
+            <td>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="${isPaid ? 'pw-edit-btn' : 'resolve-btn'}" style="padding:0.28rem 0.6rem; min-height:32px; font-size:0.78rem;" onclick="toggleBillPaidStatus('${s.id}')">
+                  ${isPaid ? '標記未繳' : '✅ 確認收款'}
+                </button>
+                <button type="button" class="edit-btn" style="padding:0.28rem 0.6rem; min-height:32px; font-size:0.78rem;" onclick="editBillDetail('${s.id}', '${escapeHtml(s.name)}')">金額/備註</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportBillingExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const monthStr = document.getElementById('billingMonthInput')?.value || '';
+      const rows = [
+        ['帳單月份', '學員編號', '學員姓名', '應繳金額(NT$)', '繳費狀態', '繳費日期', '備註'],
+        ...students.map(s => {
+          const b = cramBillingMap[s.id] || { amount: 3600, status: 'unpaid', paid_date: '', note: '' };
+          return [monthStr, s.seat_number ?? '', s.name, Number(b.amount || 0), b.status === 'paid' ? '已繳費' : '未繳費', b.paid_date || '', b.note || ''];
+        })
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '學費對帳表');
+      XLSX.writeFile(wb, `${currentClassName}_學費對帳報表_${monthStr}.xlsx`);
     }
 
     init();
