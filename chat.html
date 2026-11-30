@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NEXUS DIRECT V5.4.1 // 班級即時通訊與語音通話</title>
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <title>NEXUS DIRECT V5.5.1 // 班級即時通訊與語音通話</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='36' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -462,6 +466,20 @@
       background: var(--accent-amber-soft);
       border-color: rgba(217, 119, 6, 0.4);
       color: var(--accent-amber);
+    }
+
+    /* 系統通知權限提示條 */
+    .notify-perm-bar {
+      display: none;
+      padding: 0.48rem 1.15rem;
+      background: var(--accent-blue-soft);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.25);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-blue);
     }
 
     /* 導師／開發者全域狀態提示列 */
@@ -1078,7 +1096,7 @@
     /* 語音通話彈窗樣式 */
     .call-modal-card {
       text-align: center;
-      max-width: 380px;
+      max-width: 390px;
     }
     .call-avatar-pulse {
       width: 84px;
@@ -1110,6 +1128,11 @@
       border: 1px solid var(--border-light);
       color: var(--text-secondary);
     }
+    .speaker-active {
+      background: var(--accent-blue-soft) !important;
+      border-color: var(--accent-blue) !important;
+      color: var(--accent-blue) !important;
+    }
 
     @media (max-width: 768px) {
       body { padding: 0; }
@@ -1137,15 +1160,19 @@
       <h3 id="callPeerName" style="margin:0 0 0.3rem; font-size:1.12rem; font-weight:800;">正在連線...</h3>
       <div id="callStatusText" class="mono" style="font-size:0.88rem; font-weight:700; color:var(--accent-emerald);">正在呼叫對方...</div>
       <div class="call-privacy-badge">🔒 點對點加密通話・系統僅記錄通聯時間，絕不錄音</div>
+      <div id="speakerHintText" style="display:none; font-size:0.72rem; color:var(--text-muted); margin-top:0.45rem;"></div>
 
       <div id="incomingCallControls" style="display:none; gap:0.75rem; margin-top:1.3rem;">
         <button type="button" class="danger-btn" style="flex:1; padding:0.75rem; border-radius:999px;" onclick="rejectIncomingCall()">📵 拒接</button>
         <button type="button" class="send-btn" style="flex:1; padding:0.75rem; background:var(--accent-emerald);" onclick="acceptIncomingCall()">📞 接聽</button>
       </div>
 
-      <div id="activeCallControls" style="display:flex; gap:0.75rem; margin-top:1.3rem;">
-        <button type="button" class="back-btn" id="micMuteToggleBtn" style="flex:1; padding:0.72rem; border-radius:999px; font-size:0.85rem;" onclick="toggleLocalMicMute()">🎙️ 麥克風：開</button>
-        <button type="button" class="danger-btn" style="flex:1; padding:0.72rem; border-radius:999px; font-size:0.85rem;" onclick="hangupCall(true)">📵 掛斷通話</button>
+      <div id="activeCallControls" style="display:flex; flex-direction:column; gap:0.65rem; margin-top:1.25rem;">
+        <div style="display:flex; gap:0.55rem;">
+          <button type="button" class="back-btn" id="micMuteToggleBtn" style="flex:1; padding:0.68rem 0.5rem; border-radius:999px; font-size:0.82rem;" onclick="toggleLocalMicMute()">🎙️ 麥克風：開</button>
+          <button type="button" class="back-btn" id="speakerToggleBtn" style="flex:1; padding:0.68rem 0.5rem; border-radius:999px; font-size:0.82rem;" onclick="toggleSpeakerOutput()">🔈 擴音：標準</button>
+        </div>
+        <button type="button" class="danger-btn" style="width:100%; padding:0.75rem; border-radius:999px; font-size:0.88rem;" onclick="hangupCall(true)">📵 掛斷通話</button>
       </div>
     </div>
   </div>
@@ -1260,6 +1287,12 @@
         <button class="header-action-btn" id="roomSettingsBtn" onclick="openRoomInfoModal()">⚙️ 小組資訊</button>
       </div>
 
+      <!-- 瀏覽器系統通知授權橫幅 -->
+      <div class="notify-perm-bar" id="notifyPermBar">
+        <span>🔔 開啟系統通知，即使切換分頁或鎖屏也能即時跳出來電與新訊息！</span>
+        <button type="button" class="send-btn" style="padding:0.3rem 0.75rem; font-size:0.75rem;" onclick="requestSystemNotificationPermission()">立即開啟</button>
+      </div>
+
       <!-- 導師管控狀態提示列 -->
       <div class="policy-status-bar" id="policyStatusBar">
         <span id="policyRoleHintText">💬 班級即時交流：支援同班同學互傳訊息、自建小組與導師專線（私人對話受隱私保護）</span>
@@ -1316,6 +1349,18 @@
   </div>
 
   <script>
+    // 註冊 PWA Service Worker，支援手機背景通知與離線快取
+    let swRegistration = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          swRegistration = await navigator.serviceWorker.register('./sw.js');
+        } catch (e) {
+          console.warn('Service Worker 註冊失敗：', e);
+        }
+      });
+    }
+
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       const btn = document.getElementById('themeToggleBtn');
@@ -1360,6 +1405,122 @@
       } catch (e) {}
     }
 
+    /* ============================================================================
+       連續電話鈴聲（Web Audio API 雙音階振鈴＋手機震動）與系統通知橫幅
+       ============================================================================ */
+    let ringtoneInterval = null;
+
+    function playSingleRingBurst() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate([450, 200, 450]); } catch (e) {}
+      }
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playChime = (freq, startOffset, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + startOffset + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        playChime(659.25, 0, 0.35);
+        playChime(523.25, 0.38, 0.45);
+      } catch (e) {}
+    }
+
+    function startContinuousRingtone() {
+      stopContinuousRingtone();
+      playSingleRingBurst();
+      ringtoneInterval = setInterval(playSingleRingBurst, 2400);
+    }
+
+    function stopContinuousRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch (e) {}
+      }
+    }
+
+    function checkNotificationPermissionBanner() {
+      const bar = document.getElementById('notifyPermBar');
+      if (!bar || !('Notification' in window)) return;
+      bar.style.display = Notification.permission === 'default' ? 'flex' : 'none';
+    }
+
+    async function requestSystemNotificationPermission() {
+      if (!('Notification' in window)) {
+        alert('您的瀏覽器不支援桌面或手機系統通知。若使用 iPhone，請先點擊 Safari 底部「分享 → 加入主畫面」再開啟此網頁！');
+        return;
+      }
+      const res = await Notification.requestPermission();
+      checkNotificationPermissionBanner();
+      if (res === 'granted') {
+        showSystemBannerNotification(
+          'NEXUS DIRECT 通知已開啟',
+          '未來有新訊息或語音來電時，手機將會自動震動並跳出提醒！',
+          { forceShow: true }
+        );
+      }
+    }
+
+    async function showSystemBannerNotification(title, body, options = {}) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!document.hidden && !options.forceShow) return;
+
+      const isCall = Boolean(options.isCall);
+      const notifOptions = {
+        body,
+        tag: options.tag || 'nexus-direct-alert',
+        renotify: true,
+        requireInteraction: Boolean(options.requireInteraction),
+        vibrate: isCall ? [500, 250, 500, 250, 500] : [200, 100, 200],
+        data: {
+          url: options.url || window.location.href,
+          isCall
+        },
+        actions: isCall
+          ? [
+              { action: 'answer', title: '📞 立即接聽' },
+              { action: 'dismiss', title: '稍後查看' }
+            ]
+          : [{ action: 'open', title: '立即查看' }]
+      };
+
+      // 優先透過 Service Worker 顯示（手機鎖屏與系統狀態列相容性最高）
+      try {
+        const reg = swRegistration || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, notifOptions);
+          return;
+        }
+      } catch (e) {}
+
+      // 備援：一般視窗 Notification
+      try {
+        const notif = new Notification(title, notifOptions);
+        notif.onclick = () => {
+          window.focus();
+          if (typeof options.onClick === 'function') options.onClick();
+          notif.close();
+        };
+      } catch (e) {}
+    }
+
     const SUPABASE_URL = 'https://udtaqnkdohkfzkyzkmwd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Y_GZnXSJAUmTEPvTR-jX0Q_og4LybPV';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1398,15 +1559,139 @@
 
     let peerConnection = null;
     let localAudioStream = null;
+    let rawRemoteStream = null;
     let activeCallState = null;
     let isLocalMicMuted = false;
+    let isSpeakerBoostOn = false;
+    let speakerAudioCtx = null;
+    let speakerGainNode = null;
+    let callTimeoutTimer = null;
 
     const RTC_CONFIG = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' }
-      ]
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ],
+      iceCandidatePoolSize: 10
     };
+
+    function unlockRemoteAudioElement() {
+      const audioEl = document.getElementById('remoteCallAudio');
+      if (!audioEl) return;
+      audioEl.muted = false;
+      audioEl.volume = 1.0;
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    }
+
+    /* ============================================================================
+       擴音（揚聲器／聽筒切換與音量增強）＋ 鎖屏 Media Session API 控制
+       ============================================================================ */
+    async function toggleSpeakerOutput() {
+      const btn = document.getElementById('speakerToggleBtn');
+      const hintEl = document.getElementById('speakerHintText');
+      const audioEl = document.getElementById('remoteCallAudio');
+      isSpeakerBoostOn = !isSpeakerBoostOn;
+
+      if (btn) {
+        btn.innerText = isSpeakerBoostOn ? '🔊 擴音：開啟' : '🔈 擴音：標準';
+        btn.classList.toggle('speaker-active', isSpeakerBoostOn);
+      }
+
+      // 1. 嘗試透過 setSinkId 切換至外放揚聲器（Android Chrome / 桌機支援）
+      if (audioEl && typeof audioEl.setSinkId === 'function' && navigator.mediaDevices?.enumerateDevices) {
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const outputs = devices.filter(d => d.kind === 'audiooutput');
+          const speakerDev = outputs.find(d => /speaker|揚聲器|外放/i.test(d.label));
+          const earpieceDev = outputs.find(d => /earpiece|receiver|聽筒|phone/i.test(d.label));
+
+          if (isSpeakerBoostOn && speakerDev) {
+            await audioEl.setSinkId(speakerDev.deviceId);
+          } else if (!isSpeakerBoostOn && earpieceDev) {
+            await audioEl.setSinkId(earpieceDev.deviceId);
+          } else {
+            await audioEl.setSinkId('');
+          }
+        } catch (e) {}
+      }
+
+      // 2. 調整輸出路由：開啟擴音時啟動 1.85 倍增益器，標準模式恢復原生輸出確保零延遲
+      if (rawRemoteStream && audioEl) {
+        if (isSpeakerBoostOn) {
+          setupSpeakerBooster(rawRemoteStream);
+        } else {
+          if (speakerAudioCtx) {
+            speakerAudioCtx.close().catch(() => {});
+            speakerAudioCtx = null;
+            speakerGainNode = null;
+          }
+          audioEl.srcObject = rawRemoteStream;
+          audioEl.play().catch(() => {});
+        }
+      }
+
+      // 3. iPhone / iOS Safari 系統限制網頁直接切換硬體聽筒，提供貼心引導
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (hintEl) {
+        if (isSpeakerBoostOn && isIOS) {
+          hintEl.innerText = '💡 已增強通話音量；若 iPhone 仍從聽筒出聲，可從右上角下拉「控制中心」點選音訊圖示切換揚聲器。';
+          hintEl.style.display = 'block';
+        } else if (isSpeakerBoostOn) {
+          hintEl.innerText = '🔊 已切換至擴音增強模式';
+          hintEl.style.display = 'block';
+        } else {
+          hintEl.style.display = 'none';
+        }
+      }
+    }
+
+    function setupSpeakerBooster(stream) {
+      try {
+        if (speakerAudioCtx) {
+          speakerAudioCtx.close().catch(() => {});
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        speakerAudioCtx = new AudioCtx();
+        const source = speakerAudioCtx.createMediaStreamSource(stream);
+        speakerGainNode = speakerAudioCtx.createGain();
+        speakerGainNode.gain.value = 1.85;
+
+        const dest = speakerAudioCtx.createMediaStreamDestination();
+        source.connect(speakerGainNode);
+        speakerGainNode.connect(dest);
+
+        const audioEl = document.getElementById('remoteCallAudio');
+        if (audioEl) {
+          audioEl.srcObject = dest.stream;
+          audioEl.play().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function updateCallMediaSession(peerName, isActive) {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        if (!isActive) {
+          navigator.mediaSession.metadata = null;
+          navigator.mediaSession.playbackState = 'none';
+          return;
+        }
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `通話中：${peerName}`,
+          artist: 'NEXUS DIRECT 加密語音通話',
+          album: currentClassName
+        });
+        navigator.mediaSession.playbackState = 'playing';
+        navigator.mediaSession.setActionHandler('stop', () => hangupCall(true));
+        navigator.mediaSession.setActionHandler('pause', () => hangupCall(true));
+      } catch (e) {}
+    }
 
     function isDeveloperProfile(u) {
       if (!u) return false;
@@ -1442,11 +1727,25 @@
       });
     }
 
+    function cleanupRealtimeChannels() {
+      try {
+        if (realtimeChannel) {
+          supabaseClient.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        if (globalPresenceChannel) {
+          supabaseClient.removeChannel(globalPresenceChannel);
+          globalPresenceChannel = null;
+        }
+      } catch (e) {}
+    }
+
     function isMobileDevice() {
       return window.matchMedia('(max-width: 768px) and (pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     }
 
     function goBackPortal() {
+      cleanupRealtimeChannels();
       if (!me) {
         window.location.href = 'index.html';
         return;
@@ -2150,7 +2449,52 @@
       alert('已恢復預設頭像！');
     }
 
+    function handleIncomingRedirectParams(params) {
+      if (!params) return;
+      const targetDmUid = params.get('dm');
+      const isIncomingRedirect = params.get('incoming_call') === '1' || params.get('auto_answer') === '1';
+      const incomingLogId = params.get('log_id');
+
+      if (isIncomingRedirect && targetDmUid && contacts.some(c => c.id === targetDmUid) && !activeCallState) {
+        const callerUser = userMap[targetDmUid];
+        activeCallState = {
+          logId: incomingLogId || null,
+          roomKey: '',
+          peerId: targetDmUid,
+          peerName: callerUser ? formatUserFullLabel(callerUser) : '來電對象',
+          isCaller: false,
+          status: 'connecting',
+          autoAcceptOnOffer: true,
+          pendingCandidates: [],
+          timerInterval: null,
+          startedSec: 0
+        };
+        document.getElementById('callPeerAvatar').innerText = '📞';
+        document.getElementById('callPeerName').innerText = activeCallState.peerName;
+        document.getElementById('callStatusText').innerText = '⏳ 正在接通語音...';
+        document.getElementById('incomingCallControls').style.display = 'none';
+        document.getElementById('activeCallControls').style.display = 'flex';
+        document.getElementById('voiceCallModal').style.display = 'flex';
+
+        setTimeout(() => {
+          sendWebRTCSignal(targetDmUid, 'ready-for-offer', { logId: incomingLogId || null });
+        }, 700);
+      }
+    }
+
+    window.addEventListener('popstate', async () => {
+      if (!me) return;
+      const params = new URLSearchParams(window.location.search);
+      const targetDmUid = params.get('dm');
+      if (targetDmUid && contacts.some(c => c.id === targetDmUid)) {
+        await selectDmChannel(targetDmUid);
+      }
+      handleIncomingRedirectParams(params);
+    });
+
     async function init() {
+      checkNotificationPermissionBanner();
+
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) {
         window.location.href = 'index.html';
@@ -2195,12 +2539,11 @@
         classSwitches.is_call_enabled = classRow.is_call_enabled !== false;
       }
 
-      document.title = `NEXUS DIRECT V5.4.1 // ${currentClassName} 班級即時通訊`;
+      document.title = `NEXUS DIRECT V5.5.1 // ${currentClassName} 班級即時通訊`;
       pinnedContactIds = Array.isArray(me.pinned_contacts) ? me.pinned_contacts.slice(0, 3) : [];
 
       initGlobalOnlinePresence(me);
 
-      // 導師、開發者、學生皆可建立小組（家長不可建組）
       if (isStaffUser || me.role === 'student') {
         document.getElementById('openCreateRoomBtn').style.display = 'inline-block';
       }
@@ -2213,11 +2556,6 @@
         document.getElementById('policyRoleHintText').innerText = '🛡️ 親師聯絡專線：家長可與本班導師、系統開發者及自己孩子聯絡';
       }
 
-      // 載入使用者並設定合理聯絡範圍：
-      // 1. 系統開發者：可聯絡所有導師，以及目前檢視班級的學生與家長
-      // 2. 導師：可聯絡本班全體學生、家長，以及系統開發者
-      // 3. 學生：可聯絡同班同學、本班導師，以及系統開發者（不顯示其他同學的家長）
-      // 4. 家長：可聯絡本班導師、系統開發者，以及自己的孩子
       const { data: users } = await supabaseClient
         .from('profiles')
         .select('*')
@@ -2239,11 +2577,9 @@
           return uIsDev || sameClass;
         }
         if (me.role === 'student') {
-          // 學生可與同班同學、本班導師及系統開發者互傳訊息
           return uIsDev || (sameClass && (u.role === 'student' || uIsTeacher));
         }
         if (me.role === 'parent') {
-          // 家長可聯絡本班導師、系統開發者及自己的孩子
           const isMyChild = me.parent_of_student_id === u.id;
           return uIsDev || (uIsTeacher && sameClass) || isMyChild;
         }
@@ -2267,6 +2603,7 @@
       }
 
       subscribeRealtime();
+      handleIncomingRedirectParams(params);
     }
 
     async function loadClassSwitches() {
@@ -2391,7 +2728,7 @@
       const total = dmUnread + groupUnread;
       document.title = total > 0
         ? `(${total}) NEXUS DIRECT // ${currentClassName}`
-        : `NEXUS DIRECT V5.4.1 // ${currentClassName} 班級即時通訊`;
+        : `NEXUS DIRECT V5.5.1 // ${currentClassName} 班級即時通訊`;
     }
 
     function subscribeRealtime() {
@@ -2424,7 +2761,7 @@
           if (!payload || payload.to !== me.id) return;
           await handleIncomingWebRTCSignal(payload);
         })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'classes' }, async () => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'classes', filter: `class_name=eq.${currentClassName}` }, async () => {
           await loadClassSwitches();
           updateInputBarPermissions();
         })
@@ -2470,6 +2807,24 @@
             allMessages.push(newMsg);
             if (newMsg.sender_id !== me.id) {
               playNotificationTone();
+              const previewText = newMsg.image_url ? (newMsg.content ? `[圖片] ${newMsg.content}` : '[傳送了一張圖片]') : newMsg.content;
+              const jumpUrl = newMsg.channel_type === 'dm'
+                ? `./chat.html?dm=${encodeURIComponent(newMsg.sender_id)}`
+                : './chat.html';
+
+              showSystemBannerNotification(
+                `💬 ${newMsg.sender_name} 傳來新訊息`,
+                previewText,
+                {
+                  tag: `nexus-msg-${newMsg.id}`,
+                  url: jumpUrl,
+                  onClick: () => {
+                    if (newMsg.channel_type === 'dm') selectDmChannel(newMsg.sender_id);
+                    else if (newMsg.channel_type === 'room' && newMsg.room_id) selectCustomRoom(newMsg.room_id, true);
+                    else selectGroupChannel(true);
+                  }
+                }
+              );
             }
           }
 
@@ -2555,14 +2910,17 @@
        ============================================================================ */
     function formatCallTimer(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
+      const s = String(sec % 60)).padStart(2, '0');
       return `${m}:${s}`;
     }
 
     function startCallDurationCounter() {
       if (!activeCallState) return;
+      clearTimeout(callTimeoutTimer);
+      stopContinuousRingtone();
       clearInterval(activeCallState.timerInterval);
       activeCallState.startedSec = 0;
+      updateCallMediaSession(activeCallState.peerName, true);
       document.getElementById('callStatusText').innerText = '🟢 通話中・00:00';
       activeCallState.timerInterval = setInterval(() => {
         if (!activeCallState) return;
@@ -2586,6 +2944,19 @@
       });
     }
 
+    async function flushPendingIceCandidates() {
+      if (!peerConnection || !peerConnection.remoteDescription || !activeCallState) return;
+      const list = activeCallState.pendingCandidates || [];
+      activeCallState.pendingCandidates = [];
+      for (const c of list) {
+        try {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(c));
+        } catch (err) {
+          console.warn('加入 ICE Candidate 失敗：', err);
+        }
+      }
+    }
+
     async function initiateVoiceCall() {
       if (activeChannel.type !== 'dm' || !activeChannel.targetUser) return;
       if (!isStaffUser && !classSwitches.is_call_enabled) {
@@ -2603,10 +2974,20 @@
         return;
       }
 
+      unlockRemoteAudioElement();
+
       try {
-        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        localAudioStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+        localAudioStream.getAudioTracks().forEach(t => { t.enabled = true; });
       } catch (err) {
-        alert('無法取得麥克風權限，請確認瀏覽器已允許麥克風存取：' + err.message);
+        alert('無法取得麥克風權限，請確認手機或瀏覽器已允許麥克風存取：' + err.message);
         return;
       }
 
@@ -2640,12 +3021,21 @@
         peerName: formatUserFullLabel(peer),
         isCaller: true,
         status: 'ringing',
+        pendingCandidates: [],
         timerInterval: null,
         startedSec: 0
       };
 
       isLocalMicMuted = false;
+      isSpeakerBoostOn = false;
       document.getElementById('micMuteToggleBtn').innerText = '🎙️ 麥克風：開';
+      const spkBtn = document.getElementById('speakerToggleBtn');
+      if (spkBtn) {
+        spkBtn.innerText = '🔈 擴音：標準';
+        spkBtn.classList.remove('speaker-active');
+      }
+      document.getElementById('speakerHintText').style.display = 'none';
+
       document.getElementById('callPeerAvatar').innerText = isDeveloperProfile(peer) ? '開' : isTeacherRole(peer.role) ? '師' : '📞';
       document.getElementById('callPeerName').innerText = activeCallState.peerName;
       document.getElementById('callStatusText').innerText = '⏳ 正在撥號並等待對方接聽...';
@@ -2654,7 +3044,7 @@
       document.getElementById('voiceCallModal').style.display = 'flex';
 
       setupPeerConnection(peer.id);
-      const offer = await peerConnection.createOffer();
+      const offer = await peerConnection.createOffer({ offerToReceiveAudio: true });
       await peerConnection.setLocalDescription(offer);
 
       sendWebRTCSignal(peer.id, 'offer', {
@@ -2662,13 +3052,26 @@
         logId: activeCallState.logId,
         roomKey
       });
+
+      // 30 秒無人接聽自動掛斷
+      clearTimeout(callTimeoutTimer);
+      callTimeoutTimer = setTimeout(() => {
+        if (activeCallState && activeCallState.status === 'ringing') {
+          hangupCall(true);
+          alert('對方無人接聽，已自動結束撥號。');
+        }
+      }, 30000);
     }
 
     function setupPeerConnection(peerId) {
+      if (peerConnection) {
+        try { peerConnection.close(); } catch (e) {}
+      }
       peerConnection = new RTCPeerConnection(RTC_CONFIG);
 
       if (localAudioStream) {
         localAudioStream.getTracks().forEach(track => {
+          track.enabled = true;
           peerConnection.addTrack(track, localAudioStream);
         });
       }
@@ -2681,15 +3084,57 @@
 
       peerConnection.ontrack = event => {
         const audioEl = document.getElementById('remoteCallAudio');
-        if (audioEl && event.streams && event.streams[0]) {
-          audioEl.srcObject = event.streams[0];
+        if (!audioEl) return;
+
+        const inboundStream = (event.streams && event.streams[0])
+          ? event.streams[0]
+          : new MediaStream([event.track]);
+
+        rawRemoteStream = inboundStream;
+        audioEl.srcObject = inboundStream;
+        audioEl.muted = false;
+        audioEl.volume = 1.0;
+
+        if (isSpeakerBoostOn) {
+          setupSpeakerBooster(inboundStream);
+        }
+
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(err => {
+            console.warn('遠端語音自動播放受阻，嘗試重新觸發：', err);
+            const statusEl = document.getElementById('callStatusText');
+            if (statusEl) {
+              statusEl.innerText = '🔊 點擊畫面開啟對方聲音';
+              statusEl.style.cursor = 'pointer';
+              statusEl.onclick = () => {
+                audioEl.play().catch(() => {});
+                statusEl.onclick = null;
+              };
+            }
+          });
+        }
+      };
+
+      peerConnection.oniceconnectionstatechange = () => {
+        if (!peerConnection) return;
+        const iceState = peerConnection.iceConnectionState;
+        if (iceState === 'failed') {
+          try { peerConnection.restartIce(); } catch (e) {}
         }
       };
 
       peerConnection.onconnectionstatechange = () => {
         if (!peerConnection) return;
-        if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed') {
+        if (peerConnection.connectionState === 'failed') {
+          alert('語音網路連線中斷（可能是雙方處於嚴格防火牆或不同行動網路），請重新撥打。');
           hangupCall(false);
+        } else if (peerConnection.connectionState === 'disconnected') {
+          setTimeout(() => {
+            if (peerConnection && peerConnection.connectionState === 'disconnected') {
+              hangupCall(false);
+            }
+          }, 4000);
         }
       };
     }
@@ -2697,19 +3142,43 @@
     async function handleIncomingWebRTCSignal(payload) {
       const { from, fromName, signalType, sdp, candidate, logId, roomKey } = payload;
 
+      // 對方從其他頁面或手機推播按接聽跳轉過來，請求我們重新發送 Offer
+      if (signalType === 'ready-for-offer') {
+        if (activeCallState && activeCallState.isCaller && activeCallState.peerId === from && peerConnection) {
+          setupPeerConnection(from);
+          const freshOffer = await peerConnection.createOffer({ offerToReceiveAudio: true });
+          await peerConnection.setLocalDescription(freshOffer);
+          sendWebRTCSignal(from, 'offer', {
+            sdp: freshOffer,
+            logId: activeCallState.logId,
+            roomKey: activeCallState.roomKey
+          });
+        }
+        return;
+      }
+
       if (signalType === 'offer') {
+        // 若是從外部頁面點選接聽跳轉過來的，直接自動接通
+        if (activeCallState && activeCallState.autoAcceptOnOffer && activeCallState.peerId === from) {
+          activeCallState.pendingOffer = sdp;
+          activeCallState.autoAcceptOnOffer = false;
+          await acceptIncomingCall();
+          return;
+        }
+
         if (activeCallState) {
           sendWebRTCSignal(from, 'busy', { logId });
           return;
         }
         if (!contacts.some(c => c.id === from)) return;
         const callerUser = userMap[from];
+        const callerLabel = callerUser ? formatUserFullLabel(callerUser) : fromName;
 
         activeCallState = {
           logId: logId || null,
           roomKey: roomKey || '',
           peerId: from,
-          peerName: callerUser ? formatUserFullLabel(callerUser) : fromName,
+          peerName: callerLabel,
           isCaller: false,
           status: 'ringing',
           pendingOffer: sdp,
@@ -2718,7 +3187,19 @@
           startedSec: 0
         };
 
-        playNotificationTone();
+        startContinuousRingtone();
+        showSystemBannerNotification(
+          `📞 語音來電：${callerLabel}`,
+          '點擊此通知回到視窗接聽語音通話',
+          {
+            tag: `nexus-call-${from}`,
+            requireInteraction: true,
+            forceShow: true,
+            isCall: true,
+            url: `./chat.html?dm=${encodeURIComponent(from)}&auto_answer=1`
+          }
+        );
+
         document.getElementById('callPeerAvatar').innerText = '📲';
         document.getElementById('callPeerName').innerText = activeCallState.peerName;
         document.getElementById('callStatusText').innerText = '🔔 來電中...';
@@ -2732,12 +3213,16 @@
 
       if (signalType === 'answer' && peerConnection) {
         await peerConnection.setRemoteDescription(new RTCSessionDescription(sdp));
+        await flushPendingIceCandidates();
         activeCallState.status = 'active';
         startCallDurationCounter();
       } else if (signalType === 'ice-candidate' && candidate) {
         if (peerConnection && peerConnection.remoteDescription) {
-          await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-        } else if (activeCallState.pendingCandidates) {
+          try {
+            await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+          } catch (e) {}
+        } else {
+          if (!activeCallState.pendingCandidates) activeCallState.pendingCandidates = [];
           activeCallState.pendingCandidates.push(candidate);
         }
       } else if (signalType === 'reject' || signalType === 'busy' || signalType === 'hangup') {
@@ -2748,8 +3233,20 @@
 
     async function acceptIncomingCall() {
       if (!activeCallState || activeCallState.isCaller) return;
+
+      stopContinuousRingtone();
+      unlockRemoteAudioElement();
+
       try {
-        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        localAudioStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+        localAudioStream.getAudioTracks().forEach(t => { t.enabled = true; });
       } catch (err) {
         alert('無法取得麥克風權限：' + err.message);
         rejectIncomingCall();
@@ -2757,19 +3254,20 @@
       }
 
       isLocalMicMuted = false;
+      isSpeakerBoostOn = false;
       document.getElementById('micMuteToggleBtn').innerText = '🎙️ 麥克風：開';
+      const spkBtn = document.getElementById('speakerToggleBtn');
+      if (spkBtn) {
+        spkBtn.innerText = '🔈 擴音：標準';
+        spkBtn.classList.remove('speaker-active');
+      }
+      document.getElementById('speakerHintText').style.display = 'none';
       document.getElementById('incomingCallControls').style.display = 'none';
       document.getElementById('activeCallControls').style.display = 'flex';
 
       setupPeerConnection(activeCallState.peerId);
       await peerConnection.setRemoteDescription(new RTCSessionDescription(activeCallState.pendingOffer));
-
-      if (activeCallState.pendingCandidates && activeCallState.pendingCandidates.length > 0) {
-        for (const c of activeCallState.pendingCandidates) {
-          await peerConnection.addIceCandidate(new RTCIceCandidate(c));
-        }
-        activeCallState.pendingCandidates = [];
-      }
+      await flushPendingIceCandidates();
 
       const answer = await peerConnection.createAnswer();
       await peerConnection.setLocalDescription(answer);
@@ -2792,6 +3290,7 @@
 
     async function rejectIncomingCall() {
       if (!activeCallState) return;
+      stopContinuousRingtone();
       const peerId = activeCallState.peerId;
       const logId = activeCallState.logId;
       sendWebRTCSignal(peerId, 'reject', { logId });
@@ -2812,6 +3311,8 @@
     }
 
     async function hangupCall(notifyPeer = true) {
+      stopContinuousRingtone();
+      clearTimeout(callTimeoutTimer);
       if (!activeCallState) {
         cleanupCallResources();
         return;
@@ -2834,10 +3335,19 @@
     }
 
     function cleanupCallResources() {
+      stopContinuousRingtone();
+      clearTimeout(callTimeoutTimer);
+      updateCallMediaSession('', false);
       if (activeCallState && activeCallState.timerInterval) {
         clearInterval(activeCallState.timerInterval);
       }
       activeCallState = null;
+      rawRemoteStream = null;
+      if (speakerAudioCtx) {
+        speakerAudioCtx.close().catch(() => {});
+        speakerAudioCtx = null;
+        speakerGainNode = null;
+      }
       if (peerConnection) {
         try { peerConnection.close(); } catch (e) {}
         peerConnection = null;
@@ -3783,6 +4293,7 @@
 
     window.addEventListener('beforeunload', () => {
       if (activeCallState) hangupCall(true);
+      cleanupRealtimeChannels();
     });
 
     init();

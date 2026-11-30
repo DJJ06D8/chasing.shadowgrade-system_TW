@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
   <meta name="description" content="NEXUS GRADE 學生與學員學習檔案 — 查看各科平均、班級組距落點與功課考試布告欄。">
-  <title>NEXUS GRADE V5.4.5 // 學生與學員學習檔案</title>
+  <title>NEXUS GRADE V5.5.1 // 學生與學員學習檔案</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='36' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -542,16 +546,58 @@
       white-space: nowrap;
     }
 
+    /* 跨頁語音來電彈出通知橫幅 */
+    .incoming-call-toast {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      background: var(--bg-card);
+      border: 2px solid var(--accent-emerald);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      gap: 0.85rem;
+      max-width: 390px;
+      animation: toastSlideIn 0.25s ease-out;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     @media (max-width: 768px) {
       body { padding: 0.85rem; }
       .container, .tomorrow-exam-banner { padding: 1.25rem 1rem; border-radius: 16px; }
       h2 { font-size: 1.18rem; }
       .dist-section-grid { grid-template-columns: 1fr; }
       th, td { padding: 0.65rem 0.65rem; font-size: 0.84rem; }
+      .incoming-call-toast { left: 1rem; right: 1rem; max-width: none; }
     }
   </style>
 </head>
 <body>
+  <!-- 跨頁即時語音來電提醒浮動橫幅 -->
+  <div class="incoming-call-toast" id="incomingCallToast">
+    <div style="font-size:1.75rem;">📞</div>
+    <div style="flex:1; min-width:0;">
+      <div style="font-size:0.75rem; font-weight:800; color:var(--accent-emerald);">即時語音來電</div>
+      <div id="incomingCallToastCaller" style="font-size:0.95rem; font-weight:800; color:var(--text-primary); margin-top:2px;">聯絡人來電中...</div>
+    </div>
+    <button type="button" class="chat-portal-btn" style="background:var(--accent-emerald); padding:0.45rem 0.85rem;" id="incomingCallToastAnswerBtn">接聽</button>
+    <button type="button" class="logout-btn" style="padding:0.45rem 0.65rem;" onclick="dismissIncomingCallToast()">忽略</button>
+  </div>
+
+  <!-- 瀏覽器系統通知授權橫幅 -->
+  <div class="tomorrow-exam-banner" id="notifyPermBanner" role="region" aria-live="polite" style="display: none; background: var(--accent-blue-soft); border-color: var(--accent-blue); padding: 0.9rem 1.3rem;">
+    <div class="tomorrow-exam-header" style="margin-bottom:0;">
+      <div class="tomorrow-exam-title" style="color: var(--accent-blue); font-size: 0.92rem;">🔔 開啟手機 / 電腦系統通知，即使切換分頁也能即時收到導師來電震動與新訊息！</div>
+      <button type="button" class="chat-portal-btn" style="padding: 0.42rem 0.9rem;" onclick="requestSystemNotificationPermission()">立即開啟通知</button>
+    </div>
+  </div>
+
   <div class="tomorrow-exam-banner" id="subscriptionExpiredBanner" role="region" aria-live="polite" style="display: none; background: var(--accent-amber-soft); border-color: var(--accent-amber);">
     <div class="tomorrow-exam-header" style="margin-bottom:0;">
       <div class="tomorrow-exam-title" style="color: var(--accent-amber);">⏳ 本機構月租服務已到期，請通知班主任或櫃檯續約以維持最新成績同步</div>
@@ -570,7 +616,7 @@
     <section class="container" id="studentBoardContainer" aria-label="功課與考試布告欄">
       <div class="header" style="margin-bottom: 1.1rem;">
         <div>
-          <span class="role-tag">CLASS HOMEWORK &amp; EXAM BOARD // V5.4.5</span>
+          <span class="role-tag">CLASS HOMEWORK &amp; EXAM BOARD // V5.5.1</span>
           <h2 style="font-size: 1.22rem;">📋 功課＆考試布告欄</h2>
         </div>
         <span class="badge" id="myHelperBadge" style="display:none;">👩‍🏫 小老師權限已啟用</span>
@@ -612,7 +658,7 @@
     <section class="container" aria-label="個人成績與學習分析面板">
       <div class="header">
         <div>
-          <span class="role-tag" id="studentRoleTag">STUDENT ANALYTICS PORTAL // V5.4.5</span>
+          <span class="role-tag" id="studentRoleTag">STUDENT ANALYTICS PORTAL // V5.5.1</span>
           <h2 id="studentHeaderTitle">載入學生資料中...</h2>
         </div>
         <div class="btn-group">
@@ -677,6 +723,18 @@
   </main>
 
   <script>
+    // 註冊 PWA Service Worker，支援手機背景推播通知與離線快取
+    let swRegistration = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          swRegistration = await navigator.serviceWorker.register('./sw.js');
+        } catch (e) {
+          console.warn('Service Worker 註冊失敗：', e);
+        }
+      });
+    }
+
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       const btn = document.getElementById('themeToggleBtn');
@@ -688,6 +746,120 @@
       applyTheme(next);
     }
     applyTheme(localStorage.getItem('nexus-theme') || 'light');
+
+    /* ============================================================================
+       連續電話鈴聲（雙音階振鈴＋手機震動）與 PWA 系統橫幅通知
+       ============================================================================ */
+    let ringtoneInterval = null;
+
+    function playSingleRingBurst() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate([450, 200, 450]); } catch (e) {}
+      }
+      if (localStorage.getItem('nexus-chat-sound') === 'off') return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playChime = (freq, startOffset, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + startOffset + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        playChime(659.25, 0, 0.35);
+        playChime(523.25, 0.38, 0.45);
+      } catch (e) {}
+    }
+
+    function startContinuousRingtone() {
+      stopContinuousRingtone();
+      playSingleRingBurst();
+      ringtoneInterval = setInterval(playSingleRingBurst, 2400);
+    }
+
+    function stopContinuousRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch (e) {}
+      }
+    }
+
+    function checkNotificationPermissionBanner() {
+      const bar = document.getElementById('notifyPermBanner');
+      if (!bar || !('Notification' in window)) return;
+      bar.style.display = Notification.permission === 'default' ? 'block' : 'none';
+    }
+
+    async function requestSystemNotificationPermission() {
+      if (!('Notification' in window)) {
+        alert('您的瀏覽器不支援桌面或手機系統通知。若使用 iPhone，請先點擊 Safari 底部「分享 → 加入主畫面」再開啟此網頁！');
+        return;
+      }
+      const res = await Notification.requestPermission();
+      checkNotificationPermissionBanner();
+      if (res === 'granted') {
+        showSystemBannerNotification(
+          'NEXUS 系統通知已開啟',
+          '未來有新訊息、成績發布或語音來電時，手機將會自動震動並跳出提醒！',
+          { forceShow: true }
+        );
+      }
+    }
+
+    async function showSystemBannerNotification(title, body, options = {}) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!document.hidden && !options.forceShow) return;
+
+      const isCall = Boolean(options.isCall);
+      const notifOptions = {
+        body,
+        tag: options.tag || 'nexus-student-alert',
+        renotify: true,
+        requireInteraction: Boolean(options.requireInteraction),
+        vibrate: isCall ? [500, 250, 500, 250, 500] : [200, 100, 200],
+        data: {
+          url: options.url || window.location.href,
+          isCall
+        },
+        actions: isCall
+          ? [
+              { action: 'answer', title: '📞 立即接聽' },
+              { action: 'dismiss', title: '稍後查看' }
+            ]
+          : [{ action: 'open', title: '立即查看' }]
+      };
+
+      try {
+        const reg = swRegistration || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, notifOptions);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const notif = new Notification(title, notifOptions);
+        notif.onclick = () => {
+          window.focus();
+          if (typeof options.onClick === 'function') options.onClick();
+          notif.close();
+        };
+      } catch (e) {}
+    }
 
     const SUPABASE_URL = 'https://udtaqnkdohkfzkyzkmwd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Y_GZnXSJAUmTEPvTR-jX0Q_og4LybPV';
@@ -705,6 +877,7 @@
     let publishedScoresCache = [];
     let studentTotalsCache = [];
     let globalPresenceChannel = null;
+    let studentDirectChannel = null;
 
     function initGlobalOnlinePresence(profile) {
       if (!profile || (profile.email || '').toLowerCase() === '202020@cysh.khc.edu.tw') return;
@@ -724,6 +897,78 @@
           });
         }
       });
+    }
+
+    function subscribeCrossPageAlerts() {
+      if (!currentUserId) return;
+      studentDirectChannel = supabaseClient.channel('nexus-direct-realtime');
+      studentDirectChannel
+        .on('broadcast', { event: 'webrtc-signal' }, ({ payload }) => {
+          if (!payload || payload.to !== currentUserId) return;
+          if (payload.signalType === 'offer' && !isCramMode) {
+            const callerName = payload.fromName || '班級聯絡人';
+            const targetUrl = `chat.html?dm=${encodeURIComponent(payload.from)}&auto_answer=1&log_id=${encodeURIComponent(payload.logId || '')}`;
+            document.getElementById('incomingCallToastCaller').innerText = `${callerName} 正在呼叫您...`;
+            document.getElementById('incomingCallToastAnswerBtn').onclick = () => {
+              stopContinuousRingtone();
+              window.location.href = targetUrl;
+            };
+            document.getElementById('incomingCallToast').style.display = 'flex';
+            startContinuousRingtone();
+
+            showSystemBannerNotification(
+              `📞 語音來電：${callerName}`,
+              '點擊此通知立即進入聊天室接聽語音通話',
+              {
+                tag: `nexus-call-${payload.from}`,
+                requireInteraction: true,
+                forceShow: true,
+                isCall: true,
+                url: `./${targetUrl}`,
+                onClick: () => {
+                  stopContinuousRingtone();
+                  window.location.href = targetUrl;
+                }
+              }
+            );
+          } else if (payload.signalType === 'hangup' || payload.signalType === 'reject') {
+            dismissIncomingCallToast();
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, payload => {
+          const msg = payload.new;
+          if (!msg || msg.sender_id === currentUserId || isCramMode) return;
+          if (msg.channel_type === 'dm' && msg.receiver_id === currentUserId) {
+            checkUnreadDms();
+            const previewText = msg.image_url ? (msg.content ? `[圖片] ${msg.content}` : '[傳送了一張圖片]') : msg.content;
+            showSystemBannerNotification(
+              `💬 ${msg.sender_name} 傳來新私訊`,
+              previewText,
+              {
+                tag: `nexus-msg-${msg.id}`,
+                url: `./chat.html?dm=${encodeURIComponent(msg.sender_id)}`,
+                onClick: () => { window.location.href = `chat.html?dm=${encodeURIComponent(msg.sender_id)}`; }
+              }
+            );
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scores' }, async payload => {
+          const sc = payload.new;
+          if (!sc || sc.student_id !== currentUserId || sc.is_published === false) return;
+          await loadMyScores();
+          showSystemBannerNotification(
+            `📊 新成績發布：${sc.subject}`,
+            `${sc.exam_name || '測驗'} 成績已登錄（${sc.score} 分），點擊查看班級落點！`,
+            { tag: `nexus-score-${sc.id}`, url: './student.html' }
+          );
+        })
+        .subscribe();
+    }
+
+    function dismissIncomingCallToast() {
+      stopContinuousRingtone();
+      const toast = document.getElementById('incomingCallToast');
+      if (toast) toast.style.display = 'none';
     }
 
     function getLocalDateStr(offsetDays = 0) {
@@ -857,9 +1102,13 @@
         .eq('is_read', false);
 
       const dot = document.getElementById('chatUnreadDot');
-      if (dot && count && count > 0) {
-        dot.style.display = 'inline-block';
-        dot.innerText = count > 99 ? '99+' : count;
+      if (dot) {
+        if (count && count > 0) {
+          dot.style.display = 'inline-block';
+          dot.innerText = count > 99 ? '99+' : count;
+        } else {
+          dot.style.display = 'none';
+        }
       }
     }
 
@@ -873,7 +1122,7 @@
         if (boardContainer) boardContainer.remove();
         if (examBanner) examBanner.remove();
 
-        document.getElementById('studentRoleTag').innerText = `CRAM SCHOOL PORTAL // ${currentClassName} // V5.4.5`;
+        document.getElementById('studentRoleTag').innerText = `CRAM SCHOOL PORTAL // ${currentClassName} // V5.5.1`;
         document.getElementById('studentHeaderTitle').innerText = `[${currentClassName}・編號 ${profile.seat_number ?? '-'}] ${profile.name} 的學習檔案`;
         document.getElementById('rankBoxLabel').innerText = '🏆 班別總排名';
         document.getElementById('distSectionHeading').innerText = '📊 班別成績組距分布（了解自己在班上的落點區間）';
@@ -884,12 +1133,13 @@
         document.getElementById('thSubRank').innerText = '單科名次';
       } else {
         if (chatBtn) chatBtn.style.display = 'inline-flex';
-        document.getElementById('studentRoleTag').innerText = `STUDENT ANALYTICS PORTAL // ${currentClassName} // V5.4.5`;
+        document.getElementById('studentRoleTag').innerText = `STUDENT ANALYTICS PORTAL // ${currentClassName} // V5.5.1`;
         document.getElementById('studentHeaderTitle').innerText = `[${currentClassName}・${profile.seat_number ?? '-'}號] ${profile.name} 的成績檔案`;
       }
     }
 
     async function init() {
+      checkNotificationPermissionBanner();
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -926,6 +1176,7 @@
 
       applyStudentOrgModeUI(profile);
       initGlobalOnlinePresence(profile);
+      subscribeCrossPageAlerts();
 
       if (!isCramMode) {
         currentUserLabel = `${profile.seat_number ?? '-'}號 ${profile.name}（小老師）`;
@@ -1266,7 +1517,7 @@
       let mySubAvg = null;
 
       studentIds.forEach(sid => {
-        const items = subScores.filter(s => s.student_id === sid);
+        const items = subScores.filter(s => s.subject === sid);
         if (items.length > 0) {
           const avg = Math.round((items.reduce((sum, x) => sum + x.score, 0) / items.length) * 10) / 10;
           perStudentAvgs.push(avg);
@@ -1332,9 +1583,16 @@
     }
 
     async function logout() {
-      if (globalPresenceChannel) {
-        try { await globalPresenceChannel.untrack(); } catch (e) {}
-      }
+      stopContinuousRingtone();
+      try {
+        if (globalPresenceChannel) {
+          await globalPresenceChannel.untrack();
+          await supabaseClient.removeChannel(globalPresenceChannel);
+        }
+        if (studentDirectChannel) {
+          await supabaseClient.removeChannel(studentDirectChannel);
+        }
+      } catch (e) {}
       await supabaseClient.auth.signOut();
       window.location.href = 'index.html';
     }

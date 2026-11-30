@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="NEXUS GRADE V5.4.5 學校與補習班智慧成績系統 — 支援學生、家長、導師與補習班跨平台即時成績分析與班級公告。">
-    <title>NEXUS GRADE V5.4.5 (BETA 試營運) // 學校與補習班智慧成績系統</title>
+    <meta name="description" content="NEXUS GRADE V5.5.1 學校與補習班智慧成績系統 — 支援學生、家長、導師與補習班跨平台即時成績分析與班級公告。">
+    <title>NEXUS GRADE V5.5.1 (BETA 試營運) // 學校與補習班智慧成績系統</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='36' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E">
     
     <!-- PWA 與 iOS/Android 桌面 App 專屬設定 -->
@@ -79,7 +79,6 @@
         }
         .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
-        /* 全站互動元件平滑漸變過渡（漸漸亮／漸漸浮起） */
         .panel-card,
         .nb-item,
         .nb-filter-btn,
@@ -88,7 +87,6 @@
         .btn-submit,
         .btn-demo-cram,
         .btn-apply-class,
-        .btn-pwa-guide,
         .btn-line-copy,
         .btn-line-link,
         .org-type-card,
@@ -241,33 +239,18 @@
             box-shadow: 0 6px 16px -4px rgba(29, 78, 216, 0.35);
         }
 
-        /* 手機安裝 App 橫幅按鈕 */
-        .btn-pwa-guide {
-            width: 100%;
-            margin-top: 8px;
-            background: var(--bg-subtle);
-            color: var(--text-primary);
-            border: 1.5px solid var(--border-light);
-            border-radius: var(--radius-md);
-            padding: 9px 12px;
-            font-size: 12.5px;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .btn-pwa-guide:hover {
-            border-color: var(--accent-blue);
-            background: var(--accent-blue-soft);
-            color: var(--accent-blue);
-            transform: translateY(-1px);
+        .web-shortcut-note {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            line-height: 1.5;
         }
 
-        #msg { margin-top: 12px; text-align: center; font-size: 13px; font-weight: 700; min-height: 18px; }
+        #msg { margin-top: 10px; text-align: center; font-size: 13px; font-weight: 700; min-height: 18px; }
 
-        .role-hint { margin-top: 12px; padding: 11px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+        .role-hint { margin-top: 10px; padding: 11px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
         .role-hint strong { color: var(--text-primary); }
         .role-hint code { font-family: 'JetBrains Mono', ui-monospace, monospace; background: var(--bg-card); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border-light); color: var(--accent-blue); }
 
@@ -328,7 +311,6 @@
         }
         .btn-line-link:hover { background: #065F46; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3); }
 
-        /* 隱私權與個資保護聲明區塊 */
         .privacy-notice-bar {
             margin-top: 10px;
             padding: 10px 12px;
@@ -377,7 +359,6 @@
             margin-bottom: 4px;
         }
 
-        /* 安裝教學步驟卡片 */
         .step-badge {
             display: inline-flex;
             align-items: center;
@@ -453,7 +434,7 @@
     <!-- 開機進場畫面 -->
     <div id="bootSplash" aria-hidden="true">
         <div class="splash-logo mono">N</div>
-        <div class="splash-title mono">NEXUS GRADE V5.4.5</div>
+        <div class="splash-title mono">NEXUS GRADE V5.5.1</div>
         <div class="splash-sub">學校與補習班雙軌智慧成績系統 // BETA 試營運中</div>
         <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
     </div>
@@ -493,7 +474,7 @@
 
             <div class="nb-footer">
                 <span>BETA 試營運期間・受邀與新申請班級免收月租</span>
-                <span class="mono">V5.4.5 // BETA ONLINE</span>
+                <span class="mono">V5.5.1 // BETA ONLINE</span>
             </div>
         </section>
 
@@ -504,7 +485,7 @@
                     <div class="brand-logo-row">
                         <div class="brand-mark mono" aria-hidden="true">N</div>
                         <div class="brand-text">
-                            <h1>NEXUS GRADE <span class="version-pill mono">V5.4.5</span> <span class="beta-pill">BETA 試營運中</span></h1>
+                            <h1>NEXUS GRADE <span class="version-pill mono">V5.5.1</span> <span class="beta-pill">BETA 試營運中</span></h1>
                             <p>學校班級・補習班智慧成績分析平台</p>
                         </div>
                     </div>
@@ -532,10 +513,12 @@
                     </button>
                 </div>
 
-                <!-- 手機安裝桌面 App 教學入口 -->
-                <button type="button" class="btn-pwa-guide" onclick="openPwaGuideModal()">
-                    📲 安裝到手機桌面（一鍵啟動全螢幕 App 教學）
-                </button>
+                <div class="web-shortcut-note">
+                    免下載，瀏覽器網頁版即可直接使用 ・
+                    <button type="button" class="privacy-link-btn" style="font-size:12px;" onclick="openPwaGuideModal()">
+                        📲 加到手機桌面捷徑
+                    </button>
+                </div>
 
                 <div id="msg" role="status" aria-live="polite"></div>
             </div>
@@ -558,7 +541,6 @@
                     </div>
                 </div>
 
-                <!-- 隱私權與個資保護聲明 -->
                 <div class="privacy-notice-bar" role="contentinfo" aria-label="隱私權與個資保護聲明">
                     🛡️ <strong>隱私權與個資保護聲明：</strong>本系統僅供授權班級與機構進行成績分析與班務聯繫使用，所有學號、成績與名單資料均經 HTTPS 加密傳輸並受資料庫列級權限隔離保護，絕不對外提供或作其他商業用途。
                     <button type="button" class="privacy-link-btn" onclick="openPrivacyModal()">檢視完整條款</button>
@@ -568,15 +550,21 @@
 
     </main>
 
-    <!-- 手機安裝桌面 App 教學 Modal -->
+    <!-- 手機建立桌面捷徑教學 Modal -->
     <div id="pwaGuideModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle" onclick="if(event.target===this) closePwaGuideModal()">
         <div class="modal-box">
             <div class="modal-header">
                 <div>
-                    <h2 id="pwaModalTitle" style="font-size:18px; font-weight:900;">📲 把系統安裝到手機桌面</h2>
-                    <p style="font-size:12px; color:var(--text-secondary); margin-top:2px;">免進商店下載、不佔手機容量，點開即全螢幕查成績</p>
+                    <h2 id="pwaModalTitle" style="font-size:18px; font-weight:900;">📲 將網頁加到手機桌面捷徑</h2>
+                    <p style="font-size:12px; color:var(--text-secondary); margin-top:2px;">免下載 App、不佔手機容量，下次點桌面圖示即可直接開啟</p>
                 </div>
-                <button type="button" class="modal-close" onclick="closePwaGuideModal()" aria-label="關閉安裝教學視窗">✕</button>
+                <button type="button" class="modal-close" onclick="closePwaGuideModal()" aria-label="關閉教學視窗">✕</button>
+            </div>
+
+            <div id="nativeInstallBar" style="display:none; margin-bottom:14px;">
+                <button type="button" class="btn-submit" style="background:var(--accent-blue); color:#FFF; padding:11px; font-size:13.5px;" onclick="triggerAndroidInstall()">
+                    ⚡ 直接建立桌面捷徑（免下載・不佔空間）
+                </button>
             </div>
 
             <div class="os-tabs">
@@ -584,7 +572,6 @@
                 <button type="button" class="os-tab-btn" id="tabAndroid" onclick="switchGuideOs('android')">🤖 Android 手機 (Chrome)</button>
             </div>
 
-            <!-- iOS 教學步驟 -->
             <div id="guideContentIos" class="privacy-list">
                 <div class="privacy-section">
                     <h3><span class="step-badge">1</span>請確認使用「Safari」瀏覽器開啟</h3>
@@ -596,15 +583,11 @@
                 </div>
                 <div class="privacy-section">
                     <h3><span class="step-badge">3</span>選擇「加入主畫面」</h3>
-                    <p>選單往上滑動找到 <strong>「加入主畫面」</strong>，點擊右上角「新增」即可在桌面看到黑底白字 <strong>N</strong> 的全螢幕 App 圖示！</p>
+                    <p>選單往上滑動找到 <strong>「加入主畫面」</strong>，點擊右上角「新增」即可在桌面看到黑底白字 <strong>N</strong> 的快捷圖示！</p>
                 </div>
             </div>
 
-            <!-- Android 教學步驟 -->
             <div id="guideContentAndroid" class="privacy-list" style="display:none;">
-                <div id="androidNativeInstallWrap" style="display:none; margin-bottom:4px;">
-                    <button type="button" class="btn-submit" style="background:var(--accent-emerald); color:#FFF;" onclick="triggerAndroidInstall()">⚡ 一鍵直接安裝到手機桌面</button>
-                </div>
                 <div class="privacy-section">
                     <h3><span class="step-badge">1</span>使用「Chrome」瀏覽器開啟本頁</h3>
                     <p>若從 LINE 點開連結，請先點擊右上角選單選擇 <strong>「使用其他應用程式開啟 → Chrome」</strong>。</p>
@@ -614,8 +597,8 @@
                     <p>在 Chrome 網址列右側點擊三個垂直圓點 <strong>「⋮」</strong> 展開功能表。</p>
                 </div>
                 <div class="privacy-section">
-                    <h3><span class="step-badge">3</span>點擊「安裝應用程式」或「加到主畫面」</h3>
-                    <p>按下確認安裝後，系統圖示就會自動出現在您的手機桌面與應用程式清單中。</p>
+                    <h3><span class="step-badge">3</span>點擊「加到主畫面」或「安裝應用程式」</h3>
+                    <p>按下確認後，快捷圖示就會自動出現在您的手機桌面，免下載即可快速開啟。</p>
                 </div>
             </div>
 
@@ -742,6 +725,7 @@
         const SUPABASE_URL = 'https://udtaqnkdohkfzkyzkmwd.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_Y_GZnXSJAUmTEPvTR-jX0Q_og4LybPV';
         const SCHOOL_DOMAIN = 'cysh.khc.edu.tw';
+        const DEV_EMAIL = '202020@cysh.khc.edu.tw';
 
         let supabaseClient = null;
         let allAnnouncementsCache = [];
@@ -750,12 +734,17 @@
         let xlsxLoaderPromise = null;
         let deferredInstallPrompt = null;
 
-        // 監聽 Android Chrome 原生安裝事件
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const wrap = document.getElementById('androidNativeInstallWrap');
-            if (wrap) wrap.style.display = 'block';
+            const bar = document.getElementById('nativeInstallBar');
+            if (bar) bar.style.display = 'block';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const bar = document.getElementById('nativeInstallBar');
+            if (bar) bar.style.display = 'none';
         });
 
         async function triggerAndroidInstall() {
@@ -763,8 +752,8 @@
             deferredInstallPrompt.prompt();
             await deferredInstallPrompt.userChoice;
             deferredInstallPrompt = null;
-            const wrap = document.getElementById('androidNativeInstallWrap');
-            if (wrap) wrap.style.display = 'none';
+            const bar = document.getElementById('nativeInstallBar');
+            if (bar) bar.style.display = 'none';
         }
 
         function switchGuideOs(os) {
@@ -942,18 +931,18 @@
             const userEmail = (user.email || '').toLowerCase();
             const accountPrefix = userEmail.split('@')[0];
 
-            if (userEmail === '202020@cysh.khc.edu.tw') {
+            if (userEmail === DEV_EMAIL) {
                 window.location.replace('admin.html');
                 return;
             }
 
             const { data: profile } = await supabaseClient
                 .from('profiles')
-                .select('role')
+                .select('role, class_name')
                 .eq('id', user.id)
                 .maybeSingle();
 
-            if (profile && (profile.role === 'admin' || profile.role === 'developer' || profile.role === 'teacher')) {
+            if (profile && (profile.role === 'developer' || profile.role === 'admin' || profile.role === 'teacher')) {
                 window.location.replace('admin.html');
                 return;
             }
@@ -1182,7 +1171,6 @@
             document.getElementById('appParsePreview').innerText = '';
         }
 
-        // 註冊 PWA Service Worker（於網頁完全載入後執行，不影響效能滿分）
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});

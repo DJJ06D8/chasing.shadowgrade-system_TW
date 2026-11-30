@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>NEXUS GRADE V5.4.1 // 老師、補習班與系統開發者指揮終端</title>
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>NEXUS GRADE V5.5.0 // 教務與系統管理指揮終端</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='36' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='36' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -104,6 +109,22 @@
       border: 1.5px solid var(--accent-blue);
     }
 
+    /* 🔔 PWA 系統通知授權橫幅 */
+    .pwa-notify-banner {
+      max-width: 980px;
+      margin: 0 auto 1.25rem auto;
+      background: var(--accent-blue-soft);
+      border: 1.5px solid var(--accent-blue);
+      border-radius: var(--radius-xl);
+      padding: 0.95rem 1.4rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-card);
+    }
+
     .dev-badge {
       display: inline-block;
       background: var(--accent-purple-soft);
@@ -114,6 +135,39 @@
       font-weight: 800;
       margin-left: 0.45rem;
       vertical-align: middle;
+    }
+
+    .dev-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .dev-kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1rem;
+    }
+    .dev-kpi-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+    .dev-kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent-purple);
+    }
+
+    .dev-subpanel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
     }
 
     .live-presence-box {
@@ -158,7 +212,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
     }
 
-    /* 📞 師生／親師即時聯絡控制台＋通聯狀態＋內建對話窗（無偷看訊息功能） */
+    /* 📞 師生／親師即時聯絡控制台 */
     .comm-control-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -329,10 +383,10 @@
       min-height: 42px;
     }
 
-    /* 語音通話彈窗 */
+    /* 語音通話彈窗（含擴音切換與連續鈴聲狀態） */
     .call-modal-card {
       text-align: center;
-      max-width: 380px !important;
+      max-width: 400px !important;
     }
     .call-avatar-pulse {
       width: 82px;
@@ -348,6 +402,11 @@
       font-size: 1.85rem;
       font-weight: 800;
       animation: livePulse 1.6s infinite;
+    }
+    .speaker-active-btn {
+      background: var(--accent-blue) !important;
+      color: #FFFFFF !important;
+      border-color: var(--accent-blue) !important;
     }
 
     .alert-box {
@@ -896,7 +955,7 @@
       body {
         padding: 0.65rem 0.65rem calc(1.25rem + env(safe-area-inset-bottom)) 0.65rem;
       }
-      .container, .alert-box, .tomorrow-exam-banner, .live-presence-box {
+      .container, .alert-box, .tomorrow-exam-banner, .live-presence-box, .pwa-notify-banner {
         padding: 1.15rem 0.95rem;
         border-radius: 16px;
         margin-bottom: 1rem;
@@ -977,7 +1036,9 @@
         padding: 0 !important;
         margin: 0 !important;
       }
+      #pwaNotifyBanner,
       #devLivePresenceSection,
+      #devGlobalControlSection,
       #commCommandSection,
       #tomorrowExamBanner,
       #subscriptionExpiredBanner,
@@ -1056,22 +1117,26 @@
 <body>
   <audio id="adminRemoteAudio" autoplay playsinline></audio>
 
-  <!-- 📞 後台語音通話彈窗 -->
+  <!-- 📞 後台語音通話彈窗（含連續雙音階鈴聲、擴音切換與鎖屏防休眠提示） -->
   <div class="modal" id="adminVoiceCallModal">
     <div class="modal-content call-modal-card">
       <div class="call-avatar-pulse" id="adminCallAvatar">📞</div>
       <h3 id="adminCallPeerName" style="border:none; padding:0; margin-bottom:0.35rem; font-size:1.12rem;">正在連線...</h3>
       <div id="adminCallStatusText" class="mono" style="font-size:0.88rem; font-weight:700; color:var(--accent-emerald);">正在撥號中...</div>
-      <div class="hint" style="margin-top:0.65rem;">🔒 點對點加密語音・系統僅記錄通聯狀態與秒數，絕不錄音</div>
+      <div id="adminSpeakerHint" class="hint" style="margin-top:0.55rem; color:var(--accent-blue); font-weight:700; display:none;"></div>
+      <div class="hint" style="margin-top:0.45rem;">🔒 點對點加密語音・鎖屏防休眠控制已啟用・絕不錄音</div>
 
       <div id="adminIncomingCallControls" style="display:none; gap:0.75rem; margin-top:1.25rem;">
         <button type="button" class="del-btn" style="flex:1; padding:0.72rem; border-radius:999px; font-size:0.88rem;" onclick="adminRejectIncomingCall()">📵 拒接</button>
         <button type="button" class="excel-btn" style="flex:1; justify-content:center; padding:0.72rem; border-radius:999px; font-size:0.88rem;" onclick="adminAcceptIncomingCall()">📞 接聽來電</button>
       </div>
 
-      <div id="adminActiveCallControls" style="display:flex; gap:0.75rem; margin-top:1.25rem;">
-        <button type="button" class="pw-edit-btn" id="adminMicMuteBtn" style="flex:1; padding:0.7rem; border-radius:999px;" onclick="adminToggleMicMute()">🎙️ 麥克風：開</button>
-        <button type="button" class="del-btn" style="flex:1; padding:0.7rem; border-radius:999px;" onclick="adminHangupCall(true)">📵 掛斷通話</button>
+      <div id="adminActiveCallControls" style="display:flex; flex-direction:column; gap:0.6rem; margin-top:1.25rem;">
+        <div style="display:flex; gap:0.65rem;">
+          <button type="button" class="pw-edit-btn" id="adminMicMuteBtn" style="flex:1; padding:0.68rem; border-radius:999px;" onclick="adminToggleMicMute()">🎙️ 麥克風：開</button>
+          <button type="button" class="pw-edit-btn" id="adminSpeakerToggleBtn" style="flex:1; padding:0.68rem; border-radius:999px;" onclick="adminToggleSpeaker()">🔈 擴音：標準</button>
+        </div>
+        <button type="button" class="del-btn" style="width:100%; padding:0.72rem; border-radius:999px;" onclick="adminHangupCall(true)">📵 掛斷通話</button>
       </div>
     </div>
   </div>
@@ -1097,6 +1162,18 @@
     </div>
   </div>
 
+  <!-- 🔔 PWA 系統通知與背景來電提醒授權橫幅 -->
+  <div class="pwa-notify-banner" id="pwaNotifyBanner">
+    <div style="flex: 1; min-width: 220px;">
+      <div style="font-weight: 900; font-size: 0.94rem; color: var(--accent-blue);">🔔 開啟系統通知與背景來電橫幅提醒</div>
+      <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">開啟後，即使切換分頁或手機鎖屏，收到家長／學生一對一訊息或語音來電都會震動並跳出系統通知</div>
+    </div>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+      <button type="button" class="chat-portal-btn" onclick="requestPwaNotificationPermission()">立即開啟通知</button>
+      <button type="button" class="pw-edit-btn" style="min-height: 36px; padding: 0.4rem 0.75rem;" onclick="dismissPwaNotifyBanner()">稍後</button>
+    </div>
+  </div>
+
   <!-- ⏳ 補習班月租到期提醒橫幅 -->
   <div class="tomorrow-exam-banner" id="subscriptionExpiredBanner" style="display: none; background: var(--accent-amber-soft); border-color: var(--accent-amber);">
     <div class="tomorrow-exam-header" style="margin-bottom: 0;">
@@ -1105,7 +1182,7 @@
     </div>
   </div>
 
-  <!-- 🟢 系統開發者專用：全站即時在線人員與所在頁面監控 -->
+  <!-- 🟢 系統開發者專用 1：全站即時在線人員與所在頁面監控 -->
   <div class="live-presence-box" id="devLivePresenceSection" style="display: none;">
     <div class="section-header-bar" style="margin-bottom: 0.85rem;">
       <div style="font-size: 1rem; font-weight: 900; color: var(--accent-emerald); display: flex; align-items: center;">
@@ -1115,6 +1192,89 @@
     </div>
     <div class="online-user-grid" id="liveOnlineUserGrid">
       <div style="color: var(--text-secondary); font-size: 0.86rem;">目前尚無其他成員在線上...</div>
+    </div>
+  </div>
+
+  <!-- 🛠️ 系統開發者專用 2：全站總控儀表板、手動開班與全站帳號檢索 -->
+  <div class="container dev-container" id="devGlobalControlSection" style="display: none;">
+    <div class="section-header-bar" id="devGlobalHeaderBar">
+      <div>
+        <h3>🛠️ 系統開發者全站總控中心（KPI 數據・快速開班・全站帳號管理） <span class="dev-badge">系統開發者專用</span></h3>
+        <div class="hint">僅系統開發者可見：掌握全站學校與補習班營運數據、手動建立班級/補習班，並跨班檢索任意使用者帳號</div>
+      </div>
+      <button class="pw-edit-btn" onclick="toggleSection('devGlobalCollapsibleBody', 'devGlobalHeaderBar', '1.25rem')">📂 展開 / 收合</button>
+    </div>
+
+    <div id="devGlobalCollapsibleBody" style="display: none;">
+      <div class="dev-kpi-grid" id="devGlobalKpiGrid">
+        <div class="dev-kpi-card"><div class="dev-kpi-label">🏫 學校班級數</div><div class="dev-kpi-value" id="kpiSchoolCount">-</div></div>
+        <div class="dev-kpi-card"><div class="dev-kpi-label">🏢 補習班機構數</div><div class="dev-kpi-value" id="kpiCramCount">-</div></div>
+        <div class="dev-kpi-card"><div class="dev-kpi-label">👥 全站總帳號數</div><div class="dev-kpi-value" id="kpiUserCount">-</div></div>
+        <div class="dev-kpi-card"><div class="dev-kpi-label">📝 全站總成績筆數</div><div class="dev-kpi-value" id="kpiScoreCount">-</div></div>
+        <div class="dev-kpi-card"><div class="dev-kpi-label">⏳ 待審核開通</div><div class="dev-kpi-value" id="kpiPendingAppCount">-</div></div>
+      </div>
+
+      <!-- 手動快速建立新班級／補習班 -->
+      <div class="dev-subpanel">
+        <div style="font-weight: 900; font-size: 0.94rem; color: var(--accent-purple); margin-bottom: 0.75rem;">➕ 快速手動建立新班級／補習班（免經首頁申請表）</div>
+        <div class="form-row" style="margin-bottom: 0.75rem;">
+          <div class="form-group">
+            <label for="devNewClassName">班級 / 補習班名稱</label>
+            <input type="text" id="devNewClassName" placeholder="例如：國三-1 或 卓越文理補習班">
+          </div>
+          <div class="form-group">
+            <label for="devNewOrgType">機構方案類型</label>
+            <select id="devNewOrgType" onchange="toggleDevNewClassFee()">
+              <option value="school">🏫 學校免費授權版（含聊天室與布告欄）</option>
+              <option value="cram_school">🏢 補習班月租純淨版（無聊天室・自動計期）</option>
+            </select>
+          </div>
+          <div class="form-group" id="devNewFeeGroup" style="display:none; max-width:170px;">
+            <label for="devNewMonthlyFee">月租費 (NT$/月)</label>
+            <input type="number" id="devNewMonthlyFee" value="1200" min="0">
+          </div>
+          <div class="form-group" id="devNewDaysGroup" style="display:none; max-width:150px;">
+            <label for="devNewValidDays">首期有效天數</label>
+            <input type="number" id="devNewValidDays" value="30" min="1">
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom: 0.75rem;">
+          <div class="form-group">
+            <label for="devNewTeacherName">導師 / 班主任姓名（選填）</label>
+            <input type="text" id="devNewTeacherName" placeholder="例如：王大明老師">
+          </div>
+          <div class="form-group">
+            <label for="devNewTeacherEmail">導師 / 班主任登入信箱（選填）</label>
+            <input type="text" id="devNewTeacherEmail" placeholder="例如：teacher01@school.edu.tw">
+          </div>
+        </div>
+        <button type="button" class="pdf-btn" style="width:100%; justify-content:center; padding:0.75rem;" onclick="devCreateClassDirect()">🚀 立即建立並加入切換選單</button>
+      </div>
+
+      <!-- 全站帳號跨班檢索與權限管理 -->
+      <div class="dev-subpanel" style="margin-bottom: 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+          <div style="font-weight: 900; font-size: 0.94rem; color: var(--accent-blue);">🔍 全站帳號跨班檢索（直接查詢・改密碼・調班）</div>
+          <input type="text" id="devGlobalUserSearchInput" placeholder="輸入姓名、帳號/信箱、班級或角色關鍵字搜尋..." style="max-width: 340px; min-height: 38px; padding: 0.45rem 0.75rem; font-size: 0.88rem;" oninput="renderDevGlobalUserTable()">
+        </div>
+        <div class="table-scroll-wrap" style="max-height: 310px; overflow-y: auto;">
+          <table style="margin-bottom: 0;">
+            <thead>
+              <tr>
+                <th>所屬機構/班級</th>
+                <th>角色</th>
+                <th>座號/編號</th>
+                <th>姓名</th>
+                <th>登入帳號 / 信箱</th>
+                <th>開發者操作</th>
+              </tr>
+            </thead>
+            <tbody id="devGlobalUserTableBody">
+              <tr><td colspan="6">載入全站帳號中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1146,11 +1306,11 @@
     </div>
   </div>
 
-  <!-- 頂部指揮中心主控列 -->
+  <!-- 頂部指揮中心主控列（老師與開發者共用，開發者可切換檢視任何班級） -->
   <div class="container" id="entrySection">
     <div class="header" id="entryHeader">
       <div>
-        <span class="role-tag" id="commandRoleTag">TEACHER COMMAND CENTER // V5.4.1</span>
+        <span class="role-tag" id="commandRoleTag">TEACHER COMMAND CENTER // V5.5.0</span>
         <h2 id="commandTitle">國二-2 成績系統指揮中心（老師專用）</h2>
         <div id="cramSubscriptionBadge" style="display:none; margin-top: 0.4rem;"></div>
       </div>
@@ -1259,12 +1419,12 @@
     </div>
   </div>
 
-  <!-- 📞 師生／親師即時聯絡與通話控制台（保障隱私：老師不檢視學生間私人對話；補習班模式自動隱藏） -->
+  <!-- 📞 師生／親師即時聯絡與通話控制台（保障隱私：不顯示學生間私人對話內容；補習班模式自動隱藏） -->
   <div class="container comm-container" id="commCommandSection">
     <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.15rem;">
       <div>
         <h3>📞 師生／親師即時聯絡與通話控制台</h3>
-        <div class="hint">保障學生隱私（老師端不顯示學生間私人對話內容）；您可在此控管班級訊息與通話開關，並直接與學生或家長一對一聯絡</div>
+        <div class="hint">保障學生隱私（管理端不顯示學生間私人對話內容）；可在此控管班級訊息與通話開關，並直接與學生或家長一對一聯絡</div>
       </div>
       <span class="badge mono" id="commUnreadBadge">未讀訊息：0 則</span>
     </div>
@@ -1273,7 +1433,7 @@
       <div class="switch-card">
         <div>
           <div style="font-weight: 800; font-size: 0.94rem; color: var(--text-primary);">💬 班級訊息發送開關</div>
-          <div class="hint" style="margin-top: 2px;">關閉後學生與家長將無法發送新訊息（導師仍可發送）</div>
+          <div class="hint" style="margin-top: 2px;">關閉後學生與家長將無法發送新訊息（師長仍可發送）</div>
         </div>
         <button type="button" class="switch-toggle-btn is-on" id="adminChatSwitchBtn" onclick="toggleAdminClassSwitch('is_chat_enabled')">🟢 訊息：開啟中</button>
       </div>
@@ -1306,7 +1466,7 @@
           <div style="display:flex; align-items:center; gap:0.55rem; min-width:0; flex:1;">
             <button type="button" class="mobile-back-contacts-btn" onclick="closeMobileEmbeddedChat()">← 名單</button>
             <div style="min-width:0;">
-              <strong id="embChatPeerTitle" style="font-size:0.94rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">請選擇學生、家長或開發者</strong>
+              <strong id="embChatPeerTitle" style="font-size:0.94rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">請選擇聯絡對象</strong>
               <div id="embChatPeerSub" style="font-size:0.74rem; color:var(--text-muted);">點選成員即可直接傳訊或語音通話</div>
             </div>
           </div>
@@ -1326,7 +1486,7 @@
     </div>
   </div>
 
-  <!-- 🏫 系統開發者專用：申請開通新班級／補習班審核與月租訂閱管理 -->
+  <!-- 🏫 系統開發者專用 3：申請開通新班級／補習班審核與月租訂閱管理 -->
   <div class="container dev-container" id="devApplicationSection" style="display: none;">
     <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
       <div>
@@ -1347,7 +1507,7 @@
   <div class="container" id="classBoardSection">
     <div class="section-header-bar" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
       <div>
-        <h3 id="boardSectionHeading">📋 功課＆考試布告欄（老師 / 開發者 / 各科小老師共同維護）</h3>
+        <h3 id="boardSectionHeading">📋 功課＆考試布告欄（老師 / 各科小老師共同維護）</h3>
         <div class="hint">設定為「考試」且日期為明天時，學生端、家長端與管理端最上方會自動跳出提醒</div>
       </div>
     </div>
@@ -1436,7 +1596,7 @@
     </div>
   </div>
 
-  <!-- 系統開發者專用區塊：登入首頁公告欄管理 -->
+  <!-- 📢 系統開發者專用 4：登入首頁公告欄管理 -->
   <div class="container dev-container" id="devAnnouncementSection" style="display: none;">
     <div class="section-header-bar" id="devAnnHeaderBar">
       <h3>📢 登入首頁公告欄管理 <span class="dev-badge">系統開發者專用</span></h3>
@@ -1590,6 +1750,245 @@
     let adminCallState = null;
     let adminMicMuted = false;
 
+    /* ================= PWA Service Worker、系統通知與背景來電提醒 ================= */
+    let swRegistration = null;
+    let ringtoneInterval = null;
+    let ringtoneAudioCtx = null;
+    let adminSpeakerOn = false;
+    let adminAudioCtx = null;
+    let adminGainNode = null;
+    let adminMediaSourceNode = null;
+    let wakeLockSentinel = null;
+
+    async function registerPwaServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        try {
+          swRegistration = await navigator.serviceWorker.register('sw.js');
+        } catch (e) {
+          console.warn('Service Worker 註冊略過：', e);
+        }
+      }
+      checkPwaNotificationBanner();
+    }
+
+    function checkPwaNotificationBanner() {
+      const banner = document.getElementById('pwaNotifyBanner');
+      if (!banner || isCramMode) return;
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default' && localStorage.getItem('nexus-pwa-notify-dismissed') !== '1') {
+        banner.style.display = 'flex';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    async function requestPwaNotificationPermission() {
+      if (!('Notification' in window)) return;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          document.getElementById('pwaNotifyBanner').style.display = 'none';
+          showSystemPushNotification('NEXUS GRADE 通知已啟用', '當收到家長／學生訊息或語音來電時將自動震動並跳出橫幅提醒。', 'nexus-ready', 'admin_4.html');
+        } else {
+          alert('您尚未允許瀏覽器通知，若需開啟請至瀏覽器網址列左側權限設定中開啟。');
+          document.getElementById('pwaNotifyBanner').style.display = 'none';
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function dismissPwaNotifyBanner() {
+      localStorage.setItem('nexus-pwa-notify-dismissed', '1');
+      const banner = document.getElementById('pwaNotifyBanner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    async function showSystemPushNotification(title, body, tag = 'nexus-msg', targetUrl = 'admin_4.html', isIncomingCall = false) {
+      if (isCramMode) return;
+      if (navigator.vibrate) {
+        navigator.vibrate(isIncomingCall ? [450, 200, 450, 200, 450] : [180, 90, 180]);
+      }
+
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const options = {
+        body,
+        tag,
+        renotify: true,
+        requireInteraction: isIncomingCall,
+        vibrate: isIncomingCall ? [450, 200, 450, 200, 450] : [180, 90, 180],
+        data: { url: targetUrl }
+      };
+
+      try {
+        if (swRegistration && swRegistration.showNotification) {
+          await swRegistration.showNotification(title, options);
+        } else {
+          const n = new Notification(title, options);
+          n.onclick = () => {
+            window.focus();
+            n.close();
+          };
+        }
+      } catch (e) {
+        console.warn('推送系統通知失敗：', e);
+      }
+    }
+
+    /* ================= 連續雙音階來電鈴聲＋震動＋Media Session 鎖屏控制＋擴音切換 ================= */
+    function playDualToneRingStep() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!ringtoneAudioCtx) ringtoneAudioCtx = new AudioContextClass();
+        if (ringtoneAudioCtx.state === 'suspended') ringtoneAudioCtx.resume();
+
+        const now = ringtoneAudioCtx.currentTime;
+        const freqs = [659.25, 880]; // E5 -> A5 清脆雙音階
+        freqs.forEach((freq, idx) => {
+          const osc = ringtoneAudioCtx.createOscillator();
+          const gain = ringtoneAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.18 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.24);
+          osc.connect(gain);
+          gain.connect(ringtoneAudioCtx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.26);
+        });
+
+        if (navigator.vibrate) {
+          navigator.vibrate([320, 140, 320]);
+        }
+      } catch (e) {}
+    }
+
+    function startContinuousRingtone() {
+      stopContinuousRingtone();
+      playDualToneRingStep();
+      ringtoneInterval = setInterval(playDualToneRingStep, 2200);
+    }
+
+    function stopContinuousRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch (e) {}
+      }
+    }
+
+    async function enableCallWakeLockAndMediaSession(peerName, statusLabel = '語音通話中') {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+        } catch (e) {}
+      }
+
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: `與 ${peerName} 語音通話`,
+            artist: 'NEXUS GRADE 教務指揮終端',
+            album: statusLabel
+          });
+          navigator.mediaSession.playbackState = 'playing';
+          navigator.mediaSession.setActionHandler('pause', () => adminHangupCall(true));
+          navigator.mediaSession.setActionHandler('stop', () => adminHangupCall(true));
+          navigator.mediaSession.setActionHandler('hangup', () => adminHangupCall(true));
+        } catch (e) {}
+      }
+    }
+
+    function releaseCallWakeLockAndMediaSession() {
+      if (wakeLockSentinel) {
+        try { wakeLockSentinel.release(); } catch (e) {}
+        wakeLockSentinel = null;
+      }
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.playbackState = 'none';
+        } catch (e) {}
+      }
+    }
+
+    function setupAdminRemoteAudioBoost(stream) {
+      const audioEl = document.getElementById('adminRemoteAudio');
+      if (!audioEl) return;
+      audioEl.srcObject = stream;
+      audioEl.volume = 1.0;
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!adminAudioCtx) adminAudioCtx = new AudioContextClass();
+        if (adminAudioCtx.state === 'suspended') adminAudioCtx.resume();
+
+        if (adminMediaSourceNode) {
+          try { adminMediaSourceNode.disconnect(); } catch (e) {}
+        }
+        adminMediaSourceNode = adminAudioCtx.createMediaStreamSource(stream);
+        adminGainNode = adminAudioCtx.createGain();
+        adminGainNode.gain.value = adminSpeakerOn ? 1.85 : 1.0;
+        adminMediaSourceNode.connect(adminGainNode);
+        adminGainNode.connect(adminAudioCtx.destination);
+      } catch (e) {
+        console.warn('AudioContext 增益初始化略過：', e);
+      }
+    }
+
+    async function adminToggleSpeaker() {
+      adminSpeakerOn = !adminSpeakerOn;
+      const btn = document.getElementById('adminSpeakerToggleBtn');
+      const hintEl = document.getElementById('adminSpeakerHint');
+      const audioEl = document.getElementById('adminRemoteAudio');
+
+      if (btn) {
+        btn.innerText = adminSpeakerOn ? '🔊 擴音：開啟' : '🔈 擴音：標準';
+        btn.classList.toggle('speaker-active-btn', adminSpeakerOn);
+      }
+
+      if (adminGainNode) {
+        adminGainNode.gain.value = adminSpeakerOn ? 1.85 : 1.0;
+      }
+
+      let switchedSink = false;
+      if (audioEl && typeof audioEl.setSinkId === 'function' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const outputs = devices.filter(d => d.kind === 'audiooutput');
+          if (outputs.length > 0) {
+            const target = adminSpeakerOn
+              ? (outputs.find(d => /speaker|外放|揚聲器/i.test(d.label)) || outputs[outputs.length - 1])
+              : (outputs.find(d => d.deviceId === 'default') || outputs[0]);
+            if (target && target.deviceId) {
+              await audioEl.setSinkId(target.deviceId);
+              switchedSink = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (hintEl) {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (adminSpeakerOn) {
+          hintEl.style.display = 'block';
+          if (isIOS && !switchedSink) {
+            hintEl.innerText = '🔊 已啟動 1.85 倍音量增益；iPhone 若仍由聽筒出聲，請下滑右上角「控制中心」切換至 iPhone 揚聲器';
+          } else {
+            hintEl.innerText = '🔊 已切換外放擴音並啟動 1.85 倍清晰人聲增益';
+          }
+        } else {
+          hintEl.style.display = 'none';
+          hintEl.innerText = '';
+        }
+      }
+    }
+
     const RTC_CONFIG = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
@@ -1624,7 +2023,9 @@
         .replace(/"/g, '&quot;');
     }
 
+    /* ================= 僅系統開發者可執行的全站監控與總控功能 ================= */
     function renderLiveOnlineUsers(state) {
+      if (!isDeveloperUser) return;
       const grid = document.getElementById('liveOnlineUserGrid');
       const badge = document.getElementById('liveOnlineCountBadge');
       if (!grid || !badge) return;
@@ -1701,6 +2102,148 @@
       });
     }
 
+    function toggleDevNewClassFee() {
+      const orgType = document.getElementById('devNewOrgType').value;
+      const isCram = orgType === 'cram_school';
+      document.getElementById('devNewFeeGroup').style.display = isCram ? 'block' : 'none';
+      document.getElementById('devNewDaysGroup').style.display = isCram ? 'block' : 'none';
+    }
+
+    async function devCreateClassDirect() {
+      if (!isDeveloperUser) return;
+      const className = document.getElementById('devNewClassName').value.trim();
+      const orgType = document.getElementById('devNewOrgType').value;
+      const monthlyFee = orgType === 'cram_school' ? Number(document.getElementById('devNewMonthlyFee').value || 1200) : 0;
+      const validDays = orgType === 'cram_school' ? Number(document.getElementById('devNewValidDays').value || 30) : 0;
+      const teacherName = document.getElementById('devNewTeacherName').value.trim() || null;
+      const teacherEmail = document.getElementById('devNewTeacherEmail').value.trim() || null;
+
+      if (!className) {
+        alert('請輸入要建立的班級或補習班名稱！');
+        return;
+      }
+
+      const isCram = orgType === 'cram_school';
+      const expiresAt = isCram ? new Date(Date.now() + validDays * 24 * 60 * 60 * 1000).toISOString() : null;
+
+      const { error } = await supabaseClient
+        .from('classes')
+        .upsert({
+          class_name: className,
+          org_type: orgType,
+          monthly_fee: monthlyFee,
+          expires_at: expiresAt,
+          teacher_name: teacherName,
+          teacher_email: teacherEmail,
+          is_chat_enabled: !isCram,
+          is_call_enabled: !isCram
+        }, { onConflict: 'class_name' });
+
+      if (error) {
+        alert('建立機構／班級失敗：' + error.message);
+        return;
+      }
+
+      document.getElementById('devNewClassName').value = '';
+      document.getElementById('devNewTeacherName').value = '';
+      document.getElementById('devNewTeacherEmail').value = '';
+
+      await loadAvailableClasses();
+      await loadDevGlobalOverview();
+      alert(`✅ 已成功建立「${className}」（${isCram ? `補習班月租版 NT$${monthlyFee}/月` : '學校免費授權版'}）！您現在可在上方選單切換檢視該班。`);
+    }
+
+    async function loadDevGlobalOverview() {
+      if (!isDeveloperUser) return;
+
+      const allClasses = Object.values(classesMetaMap);
+      const schoolCount = allClasses.filter(c => c.org_type !== 'cram_school').length;
+      const cramCount = allClasses.filter(c => c.org_type === 'cram_school').length;
+      const pendingCount = applicationsCache.filter(a => a.status === 'pending').length;
+
+      const { count: totalScoresCount } = await supabaseClient
+        .from('scores')
+        .select('id', { count: 'exact', head: true });
+
+      document.getElementById('kpiSchoolCount').innerText = schoolCount;
+      document.getElementById('kpiCramCount').innerText = cramCount;
+      document.getElementById('kpiUserCount').innerText = allProfilesCache.length;
+      document.getElementById('kpiScoreCount').innerText = totalScoresCount ?? '-';
+      document.getElementById('kpiPendingAppCount').innerText = pendingCount;
+
+      renderDevGlobalUserTable();
+    }
+
+    function renderDevGlobalUserTable() {
+      if (!isDeveloperUser) return;
+      const tbody = document.getElementById('devGlobalUserTableBody');
+      if (!tbody) return;
+
+      const keyword = (document.getElementById('devGlobalUserSearchInput')?.value || '').trim().toLowerCase();
+      const roleMap = {
+        developer: '🛠️ 開發者',
+        admin: '👑 導師/主任',
+        teacher: '👑 導師/主任',
+        student: '🎓 學生/學員',
+        parent: '👪 家長'
+      };
+
+      const filtered = allProfilesCache.filter(u => {
+        if (!keyword) return true;
+        const text = `${u.class_name || '國二-2'} ${u.name || ''} ${u.email || ''} ${u.role || ''} ${u.seat_number || ''}`.toLowerCase();
+        return text.includes(keyword);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);">找不到符合關鍵字的全站帳號</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 120).map(u => {
+        const uClass = u.class_name || '國二-2';
+        const roleLabel = roleMap[u.role] || u.role || '未知';
+        return `
+          <tr>
+            <td><span class="badge">${escapeHtml(uClass)}</span></td>
+            <td>${roleLabel}</td>
+            <td>${u.seat_number ?? '-'}</td>
+            <td><strong>${escapeHtml(u.name || '-')}</strong></td>
+            <td class="mono" style="font-size:0.8rem;">${escapeHtml(u.email || '-')}</td>
+            <td>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="pw-edit-btn" style="padding:0.3rem 0.6rem; min-height:32px; font-size:0.76rem;" onclick="changeUserPassword('${u.id}', '${escapeHtml(u.name || '')}')">改密碼</button>
+                <button type="button" class="edit-btn" style="padding:0.3rem 0.6rem; min-height:32px; font-size:0.76rem;" onclick="devMoveUserClass('${u.id}', '${escapeHtml(u.name || '')}', '${escapeHtml(uClass)}')">調班</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function devMoveUserClass(userId, userName, currentCls) {
+      if (!isDeveloperUser) return;
+      const targetClass = prompt(`請輸入要將「${userName}」（目前在 ${currentCls}）調往哪個班級／補習班名稱：\n\n現有班級：${availableClasses.join('、')}`, currentCls);
+      if (targetClass === null) return;
+      const trimmed = targetClass.trim();
+      if (!trimmed || trimmed === currentCls) return;
+
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ class_name: trimmed })
+        .eq('id', userId);
+
+      if (error) {
+        alert('調班失敗：' + error.message);
+        return;
+      }
+
+      alert(`✅ 已成功將「${userName}」調動至【${trimmed}】！`);
+      await loadAvailableClasses();
+      await loadClassScopedData();
+      await loadDevGlobalOverview();
+    }
+
+    /* ================= 拖曳匯入 Excel ================= */
     const dropzone = document.getElementById('excelDropzone');
     dropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -1717,7 +2260,10 @@
       }
     });
 
+    /* ================= 系統初始化與嚴格權限分流 ================= */
     async function init() {
+      await registerPwaServiceWorker();
+
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) { window.location.href = 'index.html'; return; }
 
@@ -1746,16 +2292,24 @@
         currentClassName = availableClasses[0] || '國二-2';
         currentUserLabel = `${profile?.name || '系統開發者'}（開發者）`;
         document.getElementById('devLivePresenceSection').style.display = 'block';
+        document.getElementById('devGlobalControlSection').style.display = 'block';
         document.getElementById('classSwitcherContainer').style.display = 'inline-flex';
         document.getElementById('devApplicationSection').style.display = 'block';
         document.getElementById('devAnnouncementSection').style.display = 'block';
         await Promise.all([loadTeacherApplications(), loadDevAnnouncements()]);
       } else {
         currentClassName = (profile && profile.class_name) ? profile.class_name : '國二-2';
-        currentUserLabel = `${profile.name || '導師'}（管理端）`;
+        currentUserLabel = `${profile.name || '導師'}（導師）`;
+        ['devLivePresenceSection', 'devGlobalControlSection', 'classSwitcherContainer', 'devApplicationSection', 'devAnnouncementSection'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.remove();
+        });
       }
 
       await loadClassScopedData();
+      if (isDeveloperUser) {
+        await loadDevGlobalOverview();
+      }
       subscribeDirectRealtime();
     }
 
@@ -1769,11 +2323,14 @@
       const commSection = document.getElementById('commCommandSection');
       const classBoardSection = document.getElementById('classBoardSection');
       const tomorrowBanner = document.getElementById('tomorrowExamBanner');
+      const pwaBanner = document.getElementById('pwaNotifyBanner');
 
       if (chatPortalBtn) chatPortalBtn.style.display = isCramMode ? 'none' : 'inline-flex';
       if (commSection) commSection.style.display = isCramMode ? 'none' : 'block';
       if (classBoardSection) classBoardSection.style.display = isCramMode ? 'none' : 'block';
       if (tomorrowBanner && isCramMode) tomorrowBanner.style.display = 'none';
+      if (pwaBanner && isCramMode) pwaBanner.style.display = 'none';
+      else checkPwaNotificationBanner();
 
       const subBadgeEl = document.getElementById('cramSubscriptionBadge');
       const expiredBanner = document.getElementById('subscriptionExpiredBanner');
@@ -1801,15 +2358,15 @@
       }
 
       if (isDeveloperUser) {
-        document.getElementById('commandRoleTag').innerText = isCramMode ? 'SYSTEM DEVELOPER // 補習班月租模式 // V5.4.1' : 'SYSTEM DEVELOPER // V5.4.1';
+        document.getElementById('commandRoleTag').innerText = isCramMode ? 'SYSTEM DEVELOPER // 補習班月租模式 // V5.5.0' : 'SYSTEM DEVELOPER // 開發者全權指揮終端 // V5.5.0';
         document.getElementById('commandTitle').innerText = isCramMode
-          ? `${currentClassName} 補習班成績與落點系統（系統開發者）`
-          : `${currentClassName} 智慧成績系統（系統開發者）`;
+          ? `${currentClassName} 補習班成績與落點系統（開發者檢視）`
+          : `${currentClassName} 智慧成績系統（開發者檢視）`;
       } else if (isCramMode) {
-        document.getElementById('commandRoleTag').innerText = 'CRAM SCHOOL COMMAND OS // 月租無聊天室版 // V5.4.1';
+        document.getElementById('commandRoleTag').innerText = 'CRAM SCHOOL COMMAND OS // 月租無聊天室版 // V5.5.0';
         document.getElementById('commandTitle').innerText = `${currentClassName} 補習班教務與成績分析系統`;
       } else {
-        document.getElementById('commandRoleTag').innerText = 'TEACHER COMMAND CENTER // V5.4.1';
+        document.getElementById('commandRoleTag').innerText = 'TEACHER COMMAND CENTER // V5.5.0';
         document.getElementById('commandTitle').innerText = `${currentClassName} 成績系統指揮中心（老師專用）`;
       }
 
@@ -1834,7 +2391,7 @@
         document.getElementById('excelDropSub').innerText = '支援現有「直列座號 / 姓名 ＋ 單欄或多欄小考成績」的 .xlsx / .xls / .csv 檔，直接選擇檔案或拖曳至此即可自動帶入';
         document.getElementById('thEntrySeat').innerText = '座號';
         document.getElementById('thEntryName').innerText = '學生姓名';
-        document.getElementById('boardSectionHeading').innerText = '📋 功課＆考試布告欄（老師 / 開發者 / 各科小老師共同維護）';
+        document.getElementById('boardSectionHeading').innerText = '📋 功課＆考試布告欄（老師 / 各科小老師共同維護）';
         document.getElementById('rankSectionHeading').innerHTML = '📊 全班各科均分與總平均排名矩陣 <span style="font-size:0.8rem; color:var(--accent-blue); font-weight:normal;">(💡 點擊學生姓名可查看個人趨勢圖)</span>';
         document.getElementById('printSheetTitle').innerText = `${currentClassName} 各場次小考成績明細一覽表（含科目與考試日期）`;
         document.getElementById('pwSectionHeading').innerText = '🔑 學生與家長帳號密碼管理';
@@ -1865,7 +2422,7 @@
 
       availableClasses = Array.from(classSet);
       const sel = document.getElementById('activeClassSelect');
-      if (sel) {
+      if (sel && isDeveloperUser) {
         sel.innerHTML = availableClasses.map(c => {
           const meta = classesMetaMap[c];
           const tag = (meta && meta.org_type === 'cram_school') ? ' [🏢補習班]' : ' [🏫學校]';
@@ -1873,10 +2430,11 @@
         }).join('');
         sel.value = currentClassName;
       }
-      renderDevCramSubscriptions();
+      if (isDeveloperUser) renderDevCramSubscriptions();
     }
 
     async function handleClassSwitch() {
+      if (!isDeveloperUser) return;
       currentClassName = document.getElementById('activeClassSelect').value;
       resetEntryFormAfterSubmit();
       selectedEmbPeer = null;
@@ -1929,7 +2487,7 @@
         const uIsTeacher = u.role === 'admin' || u.role === 'teacher';
         const sameClass = (u.class_name || '國二-2') === currentClassName;
         if (isDeveloperUser) return uIsTeacher || uIsDev || sameClass;
-        return uIsDev || sameClass;
+        return uIsDev || (sameClass && (u.role === 'student' || u.role === 'parent'));
       });
 
       if (error || studentOnly.length === 0) {
@@ -2046,8 +2604,8 @@
     function formatCommContactName(u) {
       const isDev = u.role === 'developer' || (u.email || '').toLowerCase() === DEV_EMAIL;
       const isTeacher = u.role === 'admin' || u.role === 'teacher';
-      if (isDev) return `🛠️ ${u.name || '系統開發者'}（開發者）`;
-      if (isTeacher) return `👑 ${u.name}（導師）`;
+      if (isDev) return `🛠️ ${u.name || '系統開發者'}（技術支援）`;
+      if (isTeacher) return `👑 ${u.name}（${u.class_name || '導師'}）`;
       if (u.role === 'parent') return `👪 ${u.name}（家長）`;
       return `${u.seat_number ?? '-'}號 ${u.name}`;
     }
@@ -2091,7 +2649,7 @@
       if (shell) shell.classList.add('mobile-chat-open');
 
       document.getElementById('embChatPeerTitle').innerText = formatCommContactName(peer);
-      document.getElementById('embChatPeerSub').innerText = '1 對 1 師生／親師專線';
+      document.getElementById('embChatPeerSub').innerText = '1 對 1 加密專線';
       document.getElementById('embVoiceCallBtn').style.display = 'inline-flex';
       document.getElementById('embFullChatBtn').style.display = 'inline-flex';
       document.getElementById('embMessageInput').disabled = false;
@@ -2181,7 +2739,7 @@
       }
     }
 
-    /* ================= 後台 WebRTC 語音通話與來電接聽 ================= */
+    /* ================= 後台 WebRTC 語音通話、連續鈴聲、擴音與跨頁重送 Offer ================= */
     function subscribeDirectRealtime() {
       directRealtimeChannel = supabaseClient.channel('nexus-direct-realtime');
       directRealtimeChannel
@@ -2199,9 +2757,21 @@
           if (m.channel_type === 'dm' && (m.sender_id === currentUserId || m.receiver_id === currentUserId)) {
             if (!embDmMessages.some(x => x.id === m.id)) {
               embDmMessages.push(m);
-              if (selectedEmbPeer && m.sender_id === selectedEmbPeer.id) {
+              const isIncomingForMe = m.receiver_id === currentUserId && m.sender_id !== currentUserId;
+              const isViewingSamePeer = !document.hidden && selectedEmbPeer && m.sender_id === selectedEmbPeer.id;
+
+              if (isIncomingForMe && isViewingSamePeer) {
                 m.is_read = true;
                 await supabaseClient.from('chat_messages').update({ is_read: true }).eq('id', m.id);
+              } else if (isIncomingForMe) {
+                const previewTxt = m.image_url ? '[傳送了一張圖片]' : (m.content || '新訊息');
+                showSystemPushNotification(
+                  `💬 ${m.sender_name || '成員'} 傳來一對一訊息`,
+                  previewTxt,
+                  `nexus-dm-${m.sender_id}`,
+                  `admin_4.html`,
+                  false
+                );
               }
               renderEmbeddedContactList();
               renderEmbeddedChatStream();
@@ -2228,9 +2798,11 @@
 
     function startAdminCallCounter() {
       if (!adminCallState) return;
+      stopContinuousRingtone();
       clearInterval(adminCallState.timerInterval);
       adminCallState.startedSec = 0;
       document.getElementById('adminCallStatusText').innerText = '🟢 通話中・00:00';
+      enableCallWakeLockAndMediaSession(adminCallState.peerName, '語音通話進行中');
       adminCallState.timerInterval = setInterval(() => {
         if (!adminCallState) return;
         adminCallState.startedSec += 1;
@@ -2238,6 +2810,20 @@
         const s = String(adminCallState.startedSec % 60).padStart(2, '0');
         document.getElementById('adminCallStatusText').innerText = `🟢 通話中・${m}:${s}`;
       }, 1000);
+    }
+
+    function resetAdminSpeakerUI() {
+      adminSpeakerOn = false;
+      const btn = document.getElementById('adminSpeakerToggleBtn');
+      const hintEl = document.getElementById('adminSpeakerHint');
+      if (btn) {
+        btn.innerText = '🔈 擴音：標準';
+        btn.classList.remove('speaker-active-btn');
+      }
+      if (hintEl) {
+        hintEl.style.display = 'none';
+        hintEl.innerText = '';
+      }
     }
 
     async function adminInitiateVoiceCall() {
@@ -2284,6 +2870,7 @@
       };
 
       adminMicMuted = false;
+      resetAdminSpeakerUI();
       document.getElementById('adminMicMuteBtn').innerText = '🎙️ 麥克風：開';
       document.getElementById('adminCallPeerName').innerText = peerLabel;
       document.getElementById('adminCallStatusText').innerText = '⏳ 正在呼叫對方...';
@@ -2311,8 +2898,9 @@
         if (e.candidate) sendAdminWebRTCSignal(peerId, 'ice-candidate', { candidate: e.candidate });
       };
       adminPeerConnection.ontrack = e => {
-        const audioEl = document.getElementById('adminRemoteAudio');
-        if (audioEl && e.streams && e.streams[0]) audioEl.srcObject = e.streams[0];
+        if (e.streams && e.streams[0]) {
+          setupAdminRemoteAudioBoost(e.streams[0]);
+        }
       };
       adminPeerConnection.onconnectionstatechange = () => {
         if (!adminPeerConnection) return;
@@ -2326,8 +2914,13 @@
       const { from, fromName, signalType, sdp, candidate, logId, roomKey } = payload;
 
       if (signalType === 'offer') {
-        if (adminCallState) {
+        if (adminCallState && adminCallState.peerId !== from) {
           sendAdminWebRTCSignal(from, 'busy', { logId });
+          return;
+        }
+        // 若同一位來電者重送 Offer，更新 pendingOffer 即可
+        if (adminCallState && adminCallState.peerId === from && !adminCallState.isCaller) {
+          adminCallState.pendingOffer = sdp;
           return;
         }
         adminCallState = {
@@ -2342,15 +2935,47 @@
           timerInterval: null,
           startedSec: 0
         };
+        resetAdminSpeakerUI();
         document.getElementById('adminCallPeerName').innerText = adminCallState.peerName;
         document.getElementById('adminCallStatusText').innerText = '🔔 來電中（點擊接聽）...';
         document.getElementById('adminIncomingCallControls').style.display = 'flex';
         document.getElementById('adminActiveCallControls').style.display = 'none';
         document.getElementById('adminVoiceCallModal').style.display = 'flex';
+
+        startContinuousRingtone();
+        enableCallWakeLockAndMediaSession(adminCallState.peerName, '語音來電響鈴中');
+        showSystemPushNotification(
+          `📞 ${adminCallState.peerName} 語音來電`,
+          '點擊通知或返回指揮終端即可接聽語音通話',
+          `nexus-call-${from}`,
+          'admin_4.html',
+          true
+        );
         return;
       }
 
       if (!adminCallState || adminCallState.peerId !== from) return;
+
+      // 對方從其他頁面點擊系統通知跳轉至 chat.html 後發出的就緒訊號，主叫端自動重送 Offer
+      if (signalType === 'ready-for-offer' && adminCallState.isCaller && adminCallState.status === 'ringing') {
+        try {
+          if (adminPeerConnection) {
+            try { adminPeerConnection.close(); } catch (e) {}
+            adminPeerConnection = null;
+          }
+          setupAdminPeerConnection(from);
+          const freshOffer = await adminPeerConnection.createOffer({ iceRestart: true });
+          await adminPeerConnection.setLocalDescription(freshOffer);
+          sendAdminWebRTCSignal(from, 'offer', {
+            sdp: freshOffer,
+            logId: adminCallState.logId,
+            roomKey: adminCallState.roomKey
+          });
+        } catch (err) {
+          console.warn('重送 Offer 失敗：', err);
+        }
+        return;
+      }
 
       if (signalType === 'answer' && adminPeerConnection) {
         await adminPeerConnection.setRemoteDescription(new RTCSessionDescription(sdp));
@@ -2370,6 +2995,8 @@
 
     async function adminAcceptIncomingCall() {
       if (!adminCallState || adminCallState.isCaller) return;
+      stopContinuousRingtone();
+
       try {
         adminLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       } catch (err) {
@@ -2379,6 +3006,7 @@
       }
 
       adminMicMuted = false;
+      resetAdminSpeakerUI();
       document.getElementById('adminMicMuteBtn').innerText = '🎙️ 麥克風：開';
       document.getElementById('adminIncomingCallControls').style.display = 'none';
       document.getElementById('adminActiveCallControls').style.display = 'flex';
@@ -2409,6 +3037,7 @@
 
     async function adminRejectIncomingCall() {
       if (!adminCallState) return;
+      stopContinuousRingtone();
       const { peerId, logId } = adminCallState;
       sendAdminWebRTCSignal(peerId, 'reject', { logId });
       if (logId) {
@@ -2425,6 +3054,7 @@
     }
 
     async function adminHangupCall(notifyPeer = true) {
+      stopContinuousRingtone();
       if (!adminCallState) {
         cleanupAdminCall();
         return;
@@ -2447,6 +3077,8 @@
     }
 
     function cleanupAdminCall() {
+      stopContinuousRingtone();
+      releaseCallWakeLockAndMediaSession();
       if (adminCallState && adminCallState.timerInterval) clearInterval(adminCallState.timerInterval);
       adminCallState = null;
       if (adminPeerConnection) {
@@ -2457,12 +3089,18 @@
         adminLocalStream.getTracks().forEach(t => t.stop());
         adminLocalStream = null;
       }
+      if (adminMediaSourceNode) {
+        try { adminMediaSourceNode.disconnect(); } catch (e) {}
+        adminMediaSourceNode = null;
+      }
+      adminGainNode = null;
+      resetAdminSpeakerUI();
       const audioEl = document.getElementById('adminRemoteAudio');
       if (audioEl) audioEl.srcObject = null;
       document.getElementById('adminVoiceCallModal').style.display = 'none';
     }
 
-    /* ================= 開發者：補習班月租效期列表、方案切換與一鍵續約 ================= */
+    /* ================= 系統開發者專用：補習班月租訂閱與開通審核 ================= */
     function renderDevCramSubscriptions() {
       const panelEl = document.getElementById('devCramSubscriptionPanel');
       if (!panelEl || !isDeveloperUser) return;
@@ -2545,6 +3183,7 @@
 
       alert(`✅ 已成功將「${className}」方案變更為：${isSwitchingToFreeSchool ? '學校免費授權版' : `補習班月租 NT$ ${newFee.toLocaleString()}/月`}！`);
       await loadAvailableClasses();
+      await loadDevGlobalOverview();
       if (currentClassName === className) {
         await loadClassScopedData();
       }
@@ -2575,8 +3214,8 @@
       }
     }
 
-    /* ================= 開發者：申請開通新班級／補習班審核 ================= */
     async function loadTeacherApplications() {
+      if (!isDeveloperUser) return;
       const container = document.getElementById('teacherApplicationList');
       const badge = document.getElementById('pendingAppCountBadge');
 
@@ -2644,6 +3283,7 @@
     }
 
     async function approveTeacherApplication(appId) {
+      if (!isDeveloperUser) return;
       const app = applicationsCache.find(a => a.id === appId);
       if (!app) return;
       const stList = Array.isArray(app.student_list) ? app.student_list : [];
@@ -2678,9 +3318,11 @@
       }
 
       await Promise.all([loadTeacherApplications(), loadAvailableClasses()]);
+      await loadDevGlobalOverview();
     }
 
     async function rejectTeacherApplication(appId) {
+      if (!isDeveloperUser) return;
       if (!confirm('確定要婉拒此筆開通申請嗎？')) return;
       const { error } = await supabaseClient
         .from('teacher_applications')
@@ -2688,10 +3330,14 @@
         .eq('id', appId);
 
       if (error) alert('操作失敗：' + error.message);
-      else await loadTeacherApplications();
+      else {
+        await loadTeacherApplications();
+        await loadDevGlobalOverview();
+      }
     }
 
     async function deleteTeacherApplication(appId) {
+      if (!isDeveloperUser) return;
       const app = applicationsCache.find(a => a.id === appId);
       const label = app ? `「${app.class_name} - ${app.teacher_name}」` : '此筆';
       if (!confirm(`確定要永久刪除 ${label} 的申請紀錄嗎？`)) return;
@@ -2705,10 +3351,11 @@
         alert('刪除失敗：' + error.message);
       } else {
         await loadTeacherApplications();
+        await loadDevGlobalOverview();
       }
     }
 
-    /* ================= 功課＆考試布告欄 + 明日考試置頂（補習班模式停用） ================= */
+    /* ================= 功課＆考試布告欄 + 明日考試置頂（老師與開發者皆可用；補習班模式停用） ================= */
     function toggleBoardDateRequired() {
       const t = document.getElementById('boardTypeInput').value;
       document.getElementById('boardDateLabel').innerText = t === 'exam' ? '考試日期（必填・明天自動置頂）' : '繳交 / 提醒日期';
@@ -2947,6 +3594,7 @@
 
     /* ================= 開發者首頁公告管理 ================= */
     async function loadDevAnnouncements() {
+      if (!isDeveloperUser) return;
       const tbody = document.getElementById('devAnnouncementList');
       const { data, error } = await supabaseClient
         .from('announcements')
@@ -2987,6 +3635,7 @@
     }
 
     function startEditAnnouncement(annId) {
+      if (!isDeveloperUser) return;
       const item = announcementsCache.find(a => a.id === annId);
       if (!item) return;
 
@@ -3064,7 +3713,7 @@
       }
     }
 
-    /* ================= Excel 與成績登錄 ================= */
+    /* ================= Excel 與成績登錄（老師與開發者共用） ================= */
     function handleExcelUpload(event) {
       const file = event.target.files[0];
       if (file) {
@@ -3678,6 +4327,7 @@
         statusEl.innerText = '寫入失敗：' + error.message;
       } else {
         await refreshScoresData();
+        if (isDeveloperUser) await loadDevGlobalOverview();
         resetEntryFormAfterSubmit();
         statusEl.style.color = 'var(--accent-emerald)';
         statusEl.innerText = `✓ 已成功整合並發布「${subject} - ${examName}」共 ${entries.length} 筆成績（平均：${avg} 分），畫面已自動清空可繼續登錄下一場！`;
